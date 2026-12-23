@@ -252,7 +252,7 @@ class KernelNet(torch.nn.Module):
         if is_siren:
             # Initialization of SIRENs
             net_layer = 1
-            for i, m in enumerate(self.modules()):
+            for _i, m in enumerate(self.modules()):
                 if (
                     isinstance(m, torch.nn.Conv1d)
                     or isinstance(m, torch.nn.Conv2d)
@@ -277,7 +277,7 @@ class KernelNet(torch.nn.Module):
             # Initialization of ReLUs
             net_layer = 1
             intermediate_response = None
-            for i, m in enumerate(self.modules()):
+            for _i, m in enumerate(self.modules()):
                 if (
                     isinstance(m, torch.nn.Conv1d)
                     or isinstance(m, torch.nn.Conv2d)
@@ -594,7 +594,7 @@ class CKCNN(torch.nn.Module):
         super(CKCNN, self).__init__()
 
         blocks = []
-        for i in range(num_blocks):
+        for _i in range(num_blocks):
             blocks.append(
                 CKBlock(
                     # block_in_channels,

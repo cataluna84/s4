@@ -23,7 +23,9 @@ class OrthogonalLinear(Orthogonal):
             mode = "static"
             param = "cayley"
         else:
-            assert False, f"OrthogonalLinear: orthogonal method {method} not supported"
+            raise AssertionError(
+                f"OrthogonalLinear: orthogonal method {method} not supported"
+            )
 
         param = param_name_to_param[param]
         init_A = init_name_to_init[init]

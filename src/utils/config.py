@@ -22,7 +22,7 @@ def to_dict(x, recursive=True):
     lists get converted to {0: x[0], 1: x[1], ...}
     """
     if is_list(x):
-        x = {i: v for i, v in enumerate(x)}
+        x = dict(enumerate(x))
     if is_dict(x):
         if recursive:
             return {k: to_dict(v, recursive=recursive) for k, v in x.items()}

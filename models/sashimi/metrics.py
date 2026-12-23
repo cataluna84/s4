@@ -75,7 +75,7 @@ def modified_inception_score(probs_gen, n=10000):
     n_samples = len(probs_gen)
 
     all_kls = []
-    for i in range(n):
+    for _i in range(n):
         # Sample two prob vectors
         indices = np.random.choice(np.arange(n_samples), size=2, replace=True)
         probs_gen_1 = probs_gen[indices[0]]

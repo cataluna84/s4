@@ -530,16 +530,16 @@ def vit_small_patch16_224(pretrained=False, **kwargs):
         * this model does not have a bias for QKV (unlike the official ViT and DeiT models)
     """
     print(kwargs)
-    model_kwargs = dict(
-        patch_size=16,
-        d_model=768,
-        depth=8,
+    model_kwargs = {
+        "patch_size": 16,
+        "d_model": 768,
+        "depth": 8,
         # num_heads=8,
-        expand=3,
+        "expand": 3,
         # qkv_bias=False,
-        norm="layer",
+        "norm": "layer",
         # norm_layer=nn.LayerNorm,
-    )
+    }
     model_kwargs = {
         **model_kwargs,
         **kwargs,
@@ -559,12 +559,12 @@ def vit_base_patch16_224(pretrained=False, **kwargs):
     ImageNet-1k weights fine-tuned from in21k @ 224x224, source
     https://github.com/google-research/vision_transformer.
     """
-    model_kwargs = dict(
-        patch_size=16,
-        d_model=768,
-        depth=12,
+    model_kwargs = {
+        "patch_size": 16,
+        "d_model": 768,
+        "depth": 12,
         # num_heads=12,
-    )
+    }
     model_kwargs = {
         **model_kwargs,
         **kwargs,

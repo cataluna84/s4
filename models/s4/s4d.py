@@ -59,7 +59,7 @@ class S4DKernel(nn.Module):
             optim = {"weight_decay": 0.0}
             if lr is not None:
                 optim["lr"] = lr
-            setattr(getattr(self, name), "_optim", optim)
+            getattr(self, name)._optim = optim
 
 
 class S4D(nn.Module):

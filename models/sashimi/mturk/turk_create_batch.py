@@ -39,12 +39,9 @@ class Experiment:
 
     def _verify_input_filenames(self):
         # Check that each method has the same number of files and identical filenames
-        filenames = set(
-            [
-                file.name
-                for file in self.input_dir.joinpath(self.methods[0]).glob("*.wav")
-            ]
-        )
+        filenames = {
+            file.name for file in self.input_dir.joinpath(self.methods[0]).glob("*.wav")
+        }
         for method in self.methods[1:]:
             files = set(self.input_dir.joinpath(method).glob("*.wav"))
             assert len(files) == len(filenames)

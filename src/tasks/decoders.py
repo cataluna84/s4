@@ -84,12 +84,6 @@ class SequenceDecoder(Decoder):
         elif self.mode == "first":
             restrict = lambda x: x[..., :l_output, :]
         elif self.mode == "pool":
-            restrict = lambda x: (
-                torch.cumsum(x, dim=-2)
-                / torch.arange(
-                    1, 1 + x.size(-2), device=x.device, dtype=x.dtype
-                ).unsqueeze(-1)
-            )[..., -l_output:, :]
 
             def restrict(x):
                 L = x.size(-2)
@@ -102,8 +96,7 @@ class SequenceDecoder(Decoder):
                 denom = torch.arange(
                     L - l_output + 1, L + 1, dtype=x.dtype, device=x.device
                 )
-                s = s / denom
-                return s
+                return s / denom.unsqueeze(-1)
 
         elif self.mode == "sum":
             restrict = lambda x: torch.cumsum(x, dim=-2)[..., -l_output:, :]
@@ -249,9 +242,7 @@ class RetrievalDecoder(Decoder):
         super().__init__()
         if d_model is None:
             d_model = d_input
-        self.feature = SequenceDecoder(
-            d_input, d_output=None, l_output=0, *args, **kwargs
-        )
+        self.feature = SequenceDecoder(d_input, None, 0, *args, **kwargs)
         self.retrieval = RetrievalHead(
             d_input, d_model, n_classes, nli=nli, activation=activation
         )

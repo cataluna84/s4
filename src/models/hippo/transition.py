@@ -26,12 +26,12 @@ try:
         legt_gbt_forward,
         legt_gbt_forward_t,
     )
-except:
+except (ImportError, OSError):
     pass
 
 try:
     from extensions.trid.trid import trid_gbt_backward, trid_gbt_forward, trid_solve
-except:
+except (ImportError, OSError):
     pass
 # from pytorch_memlab import profile
 
@@ -252,11 +252,13 @@ class ManualAdaptiveTransition(AdaptiveTransition):
 class OPManualAdaptiveTransition(ManualAdaptiveTransition):
     measure = None
 
-    def __init__(self, N, verbose=False, measure_args={}, **kwargs):
+    def __init__(self, N, verbose=False, measure_args=None, **kwargs):
         """Slow (n^3, or n^2 if step sizes are cached) version via manual matrix mult/inv
 
         delta: optional list of step sizes to cache the transitions for
         """
+        if measure_args is None:
+            measure_args = {}
         A, B = transition(type(self).measure, N, **measure_args)
         A = torch.as_tensor(A, dtype=torch.float)
         B = torch.as_tensor(B, dtype=torch.float)[:, 0]

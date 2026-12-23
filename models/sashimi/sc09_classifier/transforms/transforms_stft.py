@@ -20,7 +20,6 @@ class ToSTFT(object):
 
     def __call__(self, data):
         samples = data["samples"]
-        sample_rate = data["sample_rate"]
         data["n_fft"] = self.n_fft
         data["hop_length"] = self.hop_length
         data["stft"] = librosa.stft(
@@ -41,7 +40,6 @@ class StretchAudioOnSTFT(object):
             return data
 
         stft = data["stft"]
-        sample_rate = data["sample_rate"]
         hop_length = data["hop_length"]
         scale = random.uniform(-self.max_scale, self.max_scale)
         stft_stretch = librosa.core.phase_vocoder(

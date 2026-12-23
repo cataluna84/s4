@@ -617,7 +617,7 @@ def low_rank(target, sparsity):
             torch.matmul(u, torch.diag_embed(s)), v.transpose(-2, -1)
         )
         return target_lr, True
-    except:  # torch.svd may have convergence issues for GPU and CPU.
+    except RuntimeError:  # torch.svd may have convergence issues for GPU and CPU.
         return target_lr, False
 
 

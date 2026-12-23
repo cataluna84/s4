@@ -332,7 +332,7 @@ class UnICORNN(SequenceModule):
         # denseinput = LinearInitovertime(d_input, nhid)
         # self.DIs.append(denseinput)
         # for x in range(self.nlayers - 1):
-        for x in range(self.nlayers):
+        for _ in range(self.nlayers):
             denseinput = LinearInitovertime(d_model, d_model)
             self.DIs.append(denseinput)
         # self.classifier = nn.Linear(nhid, d_output)

@@ -527,7 +527,7 @@ class PathFinderDataset(torch.utils.data.Dataset):
         # for diff_level in ['curv_baseline', 'curv_contour_length_9', 'curv_contour_length_14']:
         for diff_level in ["curv_contour_length_14"]:
             path_list = sorted(
-                list((self.data_dir / diff_level / "metadata").glob("*.npy")),
+                (self.data_dir / diff_level / "metadata").glob("*.npy"),
                 key=lambda path: int(path.stem),
             )
             assert path_list, "No metadata found"

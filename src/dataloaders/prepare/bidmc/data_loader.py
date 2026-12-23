@@ -115,7 +115,6 @@ def load_from_tsfile_to_dataframe(
                             "problemname tag requires an associated value"
                         )
 
-                    problem_name = line[len("@problemname") + 1 :]
                     has_problem_name_tag = True
                     metadata_started = True
                 elif line.startswith("@timestamps"):
@@ -151,11 +150,7 @@ def load_from_tsfile_to_dataframe(
                         raise TsFileParseException(
                             "univariate tag requires an associated Boolean value"
                         )
-                    elif tokens[1] == "true":
-                        univariate = True
-                    elif tokens[1] == "false":
-                        univariate = False
-                    else:
+                    if tokens[1] not in ("true", "false"):
                         raise TsFileParseException("invalid univariate value")
 
                     has_univariate_tag = True
@@ -188,7 +183,6 @@ def load_from_tsfile_to_dataframe(
                         )
 
                     has_class_labels_tag = True
-                    class_label_list = [token.strip() for token in tokens[2:]]
                     metadata_started = True
                 elif line.startswith("@targetlabel"):
                     # Check that the data has not started
@@ -653,7 +647,7 @@ def load_from_tsfile_to_dataframe(
                             if target_labels:
                                 num_dimensions -= 1
 
-                            for dim in range(0, num_dimensions):
+                            for _ in range(num_dimensions):
                                 instance_list.append([])
                             is_first_case = False
 

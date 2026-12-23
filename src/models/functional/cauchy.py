@@ -17,7 +17,7 @@ from einops import rearrange
 try:
     import pykeops
     from pykeops.torch import Genred, LazyTensor
-except:
+except (ImportError, OSError):
     pass
 
 _conj = lambda x: torch.cat([x, x.conj()], dim=-1)

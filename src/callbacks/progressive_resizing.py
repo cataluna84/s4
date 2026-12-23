@@ -20,7 +20,7 @@ class ProgressiveResizing(Callback):
         super().__init__()
         assert len(stage_params) > 0, "No stages specified"
         assert all(
-            [{"resolution", "epochs"} <= set(stage.keys()) for stage in stage_params]
+            {"resolution", "epochs"} <= set(stage.keys()) for stage in stage_params
         ), "stage_params must contain keys: resolution and epochs"
 
         self.stage_params = stage_params
@@ -35,12 +35,11 @@ class ProgressiveResizing(Callback):
             if hasattr(stage, "scheduler"):
                 # Verify that we can actually create the scheduler when we need to update it in
                 # each stage
-                scheduler = utils.instantiate(
+                utils.instantiate(
                     registry.scheduler,
                     {**model.hparams.scheduler, **stage["scheduler"]},
                     trainer.optimizers[0],
                 )
-                del scheduler
 
     def on_train_start(self, trainer, model) -> None:
         # Verify all the stage parameters are correct

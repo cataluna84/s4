@@ -24,7 +24,7 @@ import src.utils as utils
 class Vocab(object):
     def __init__(
         self,
-        special=[],
+        special=(),
         min_freq=0,
         max_size=None,
         lower_case=True,

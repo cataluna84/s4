@@ -251,7 +251,7 @@ class S4ND(SequenceModule):
             half_precision = True
             u = u.to(torch.float32)
 
-        assert state is None, f"state not currently supported in S4ND"
+        assert state is None, "state not currently supported in S4ND"
 
         # ensure shape is B, C, L (L can be multi-axis)
         if not self.transposed:
@@ -283,7 +283,7 @@ class S4ND(SequenceModule):
             k.dtype = torch.float32
 
         L_padded = [l_input + l_kernel for l_input, l_kernel in zip(L_input, L_kernel)]
-        u_f = torch.fft.rfftn(u, s=tuple([l for l in L_padded]))  # (B H L)
+        u_f = torch.fft.rfftn(u, s=tuple(L_padded))  # (B H L)
         k_f = [torch.fft.fft(_k, n=l) for _k, l in zip(k[:-1], L_padded[:-1])] + [
             torch.fft.rfft(k[-1], n=L_padded[-1])
         ]  # (C H L)
@@ -327,7 +327,7 @@ class S4ND(SequenceModule):
                 y_f, "b (i c) h ... -> b c i ...", "sum", i=self.out_channels
             )  # TODO normalization might not be right
 
-        y = torch.fft.irfftn(y_f, s=tuple([l for l in L_padded]))
+        y = torch.fft.irfftn(y_f, s=tuple(L_padded))
 
         # need to cast back to half if used
         if half_precision:

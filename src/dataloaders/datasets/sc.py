@@ -300,10 +300,10 @@ class _SpeechCommands(torch.utils.data.TensorDataset):
         base_loc = self.root / "SpeechCommands"
 
         with open(base_loc / "validation_list.txt", "r") as f:
-            validation_list = set([line.rstrip() for line in f])
+            validation_list = {line.rstrip() for line in f}
 
         with open(base_loc / "testing_list.txt", "r") as f:
-            testing_list = set([line.rstrip() for line in f])
+            testing_list = {line.rstrip() for line in f}
 
         train_X, val_X, test_X = [], [], []
         train_y, val_y, test_y = [], [], []
@@ -345,15 +345,15 @@ class _SpeechCommands(torch.utils.data.TensorDataset):
         # If MFCC, then we compute these coefficients.
         if mfcc:
             train_X = torchaudio.transforms.MFCC(
-                log_mels=True, n_mfcc=20, melkwargs=dict(n_fft=200, n_mels=64)
+                log_mels=True, n_mfcc=20, melkwargs={"n_fft": 200, "n_mels": 64}
             )(train_X.squeeze(-1)).detach()
 
             val_X = torchaudio.transforms.MFCC(
-                log_mels=True, n_mfcc=20, melkwargs=dict(n_fft=200, n_mels=64)
+                log_mels=True, n_mfcc=20, melkwargs={"n_fft": 200, "n_mels": 64}
             )(val_X.squeeze(-1)).detach()
 
             test_X = torchaudio.transforms.MFCC(
-                log_mels=True, n_mfcc=20, melkwargs=dict(n_fft=200, n_mels=64)
+                log_mels=True, n_mfcc=20, melkwargs={"n_fft": 200, "n_mels": 64}
             )(test_X.squeeze(-1)).detach()
             # X is of shape (batch, channels=20, length=161)
         else:
@@ -430,7 +430,7 @@ class _SpeechCommands(torch.utils.data.TensorDataset):
         # If MFCC, then we compute these coefficients.
         if mfcc:
             X = torchaudio.transforms.MFCC(
-                log_mels=True, n_mfcc=20, melkwargs=dict(n_fft=200, n_mels=64)
+                log_mels=True, n_mfcc=20, melkwargs={"n_fft": 200, "n_mels": 64}
             )(X.squeeze(-1)).detach()
             # X is of shape (batch=34975, channels=20, length=161)
         else:

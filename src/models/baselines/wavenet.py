@@ -42,8 +42,6 @@ def dilate(x, dilation, init_dilation=1):
         l = new_l
         x = constant_pad_1d(x, new_l)
 
-    l_old = int(round(l / dilation_factor))
-    n_old = int(round(n * dilation_factor))
     l = math.ceil(l * init_dilation / dilation)
     n = math.ceil(n * dilation / init_dilation)
 
@@ -73,7 +71,7 @@ class DilatedQueue:
         self.max_length = max_length
         self.data = data
         self.dtype = dtype
-        if data == None:
+        if data is None:
             self.data = Variable(dtype(num_channels, max_length).zero_())
 
     def enqueue(self, input):
@@ -187,10 +185,10 @@ class WaveNetModel(SequenceModule):
             bias=bias,
         )
 
-        for b in range(blocks):
+        for _b in range(blocks):
             additional_scope = kernel_size - 1
             new_dilation = 1
-            for i in range(layers):
+            for _i in range(layers):
                 # dilations of this layer
                 self.dilations.append((new_dilation, init_dilation))
 
@@ -276,7 +274,7 @@ class WaveNetModel(SequenceModule):
 
     def wavenet(self, input, dilation_func):
         x = self.start_conv(input)
-        skip = 0
+        skip = None
 
         # WaveNet layers
         for i in range(self.blocks * self.layers):
@@ -305,11 +303,7 @@ class WaveNetModel(SequenceModule):
             if x.size(2) != 1:
                 s = dilate(x, 1, init_dilation=dilation)
             s = self.skip_convs[i](s)
-            try:
-                skip = skip[:, :, -s.size(2) :]
-            except:
-                skip = 0
-            skip = s + skip
+            skip = s if skip is None else s + skip[:, :, -s.size(2) :]
 
             x = self.residual_convs[i](x)
             x = x + residual[:, :, (self.kernel_size - 1) :]
@@ -375,7 +369,7 @@ class WaveNetModel(SequenceModule):
             generated = constant_pad_1d(generated, self.scope)
             print("pad zero")
 
-        for i in range(num_samples):
+        for _i in range(num_samples):
             input = Variable(
                 torch.FloatTensor(1, self.classes, self.receptive_field).zero_()
             )

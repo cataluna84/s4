@@ -14,7 +14,7 @@ class Sashimi(SequenceModule):
         self,
         d_model,
         n_layers,
-        pool=[],
+        pool=(),
         expand=1,
         ff=2,
         prenorm=False,
@@ -128,7 +128,7 @@ class Sashimi(SequenceModule):
             assert interp % 2 == 0
             for i in range(int(math.log2(interp))):
                 block = []
-                for j in range(2):
+                for _j in range(2):
                     block.append(_residual(H, i + 1, layer_cfg))
                     if ff > 0:
                         block.append(_residual(H, i + 1, ff_cfg))

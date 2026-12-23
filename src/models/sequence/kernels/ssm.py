@@ -41,7 +41,7 @@ try:
     log.info(
         "CUDA extension for structured kernels (Cauchy and Vandermonde multiplication) found."
     )
-except:
+except (ImportError, OSError, RuntimeError):
     log.warning(
         "CUDA extension for structured kernels (Cauchy and Vandermonde multiplication) "
         "not found. Install by going to extensions/kernels/ and running `python "
@@ -669,8 +669,6 @@ class SSMKernelDiag(SSMKernel):
         # TODO: The downstream algorithm should only need to access dt*A
         # However the current DPLR kernel still uses dt and A separately
         # Once that is fixed, this should return dtA instead of dt and A
-        dtA = dt * A  # (H N)
-
         return dt, A, B, C
 
     def forward(self, L, state=None, rate=1.0):
@@ -1067,7 +1065,7 @@ class SSMKernelDPLR(SSMKernelDiag):
         Q_D = rearrange(Q * D, "r h n -> h r n")
         try:
             R = torch.linalg.solve(R, Q_D)  # (H R N)
-        except:
+        except RuntimeError:
             R = torch.tensor(
                 np.linalg.solve(
                     R.to(Q_D).contiguous().detach().cpu(),

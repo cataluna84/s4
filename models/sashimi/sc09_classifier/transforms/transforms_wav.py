@@ -76,7 +76,6 @@ class ChangeSpeedAndPitchAudio(object):
             return data
 
         samples = data["samples"]
-        sample_rate = data["sample_rate"]
         scale = random.uniform(-self.max_scale, self.max_scale)
         speed_fac = 1.0 / (1 + scale)
         data["samples"] = np.interp(

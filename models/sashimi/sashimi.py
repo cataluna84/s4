@@ -214,7 +214,7 @@ class Sashimi(nn.Module):
         self,
         d_model=64,
         n_layers=8,
-        pool=[4, 4],
+        pool=(4, 4),
         expand=2,
         ff=2,
         bidirectional=False,
@@ -405,7 +405,7 @@ class Sashimi(nn.Module):
             for _ in range(skipped + len(self.c_layers)):
                 next_state.append(state.pop())
             if self.unet:
-                for i in range(skipped):
+                for _ in range(skipped):
                     next_state.append(state.pop())
                 u_layers = list(self.u_layers)[skipped // 3 :]
             else:

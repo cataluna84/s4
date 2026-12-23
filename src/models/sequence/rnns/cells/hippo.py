@@ -18,9 +18,11 @@ class HiPPOLTICell(LTICell):
         d_model,
         memory_size=1,
         memory_order=-1,
-        measure_args={},
+        measure_args=None,
         **kwargs,
     ):
+        if measure_args is None:
+            measure_args = {}
         if memory_order < 0:
             memory_order = d_model
 
@@ -37,9 +39,11 @@ class HiPPOLSICell(LSICell):
         d_model,
         memory_size=1,
         memory_order=-1,
-        measure_args={},
+        measure_args=None,
         **kwargs,
     ):
+        if measure_args is None:
+            measure_args = {}
         if memory_order < 0:
             memory_order = d_model
 

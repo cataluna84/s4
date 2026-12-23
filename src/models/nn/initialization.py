@@ -18,7 +18,7 @@ def init_weight(weight, init_cfg):
 
 
 def init_bias(bias, init_cfg):
-    if hasattr(init_cfg, "zero_bias") and init_cfg.zero_bias == False:
+    if hasattr(init_cfg, "zero_bias") and not init_cfg.zero_bias:
         # Keep the original bias init
         pass
     else:
@@ -34,7 +34,7 @@ def weights_init(m, init_cfg):
             init_bias(m.bias, init_cfg)
     elif classname.find("LayerNorm") != -1:
         if hasattr(m, "weight"):
-            if hasattr(init_cfg, "ln") and init_cfg.ln == False:
+            if hasattr(init_cfg, "ln") and not init_cfg.ln:
                 pass
             else:
                 nn.init.normal_(m.weight, 1.0, init_cfg.init_std)

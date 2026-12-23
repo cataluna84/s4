@@ -179,7 +179,7 @@ def parallel_unroll_iterative(A, u):
     us = []  # stores the u_0 terms in the recursive version
     N_ = N
     As = []  # stores the A matrices
-    for l in range(m):
+    for _ in range(m):
         N_ = N_ // 2
         As.append(A)
         u_0 = u[:N_, ...]

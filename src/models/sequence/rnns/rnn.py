@@ -133,8 +133,12 @@ class PackedRNN(RNN):
             input_offset += batch_size
             dec = last_batch_size - batch_size
             if dec > 0:
-                saved_state = PackedRNN.apply_tuple(state, lambda x: x[batch_size:])
-                state = PackedRNN.apply_tuple(state, lambda x: x[:batch_size])
+                saved_state = PackedRNN.apply_tuple(
+                    state, lambda x, size=batch_size: x[size:]
+                )
+                state = PackedRNN.apply_tuple(
+                    state, lambda x, size=batch_size: x[:size]
+                )
                 saved_states.append(saved_state)
             last_batch_size = batch_size
             output, new_state = self.cell.forward(step_input, state)

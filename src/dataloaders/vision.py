@@ -190,7 +190,7 @@ class CIFAR10C(SequenceDataset):
 
         # make sure self.corruptions was specified and is a valid choice
         assert (
-            self.corruption != None
+            self.corruption is not None
         ), "You must specify a corruption. Options are: " + str(
             sorted(
                 [p.stem for p in self.data_dir.glob("*.npy") if not p.stem == "labels"]
@@ -737,7 +737,7 @@ class ImageNet(SequenceDataset):
             # # modded, override (for debugging)
             # self.dataset_test = self.dataset_val
 
-    def set_phase(self, stage_params=[224], val_upsample=False, test_upsample=False):
+    def set_phase(self, stage_params=(224,), val_upsample=False, test_upsample=False):
         """
         For progresive learning.
         Will modify train transform parameters during training, just image size for now,

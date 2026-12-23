@@ -126,7 +126,7 @@ class Kernel(nn.Module):
                 optim["lr"] = lr
             if wd is not None:
                 optim["weight_decay"] = wd
-            setattr(getattr(self, name), "_optim", optim)
+            getattr(self, name)._optim = optim
 
     def _setup_step(self, **kwargs):
         """Convert a model into a recurrent mode for autoregressive inference."""

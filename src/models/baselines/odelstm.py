@@ -30,7 +30,7 @@ class ODELSTMCell(nn.Module):
                 "fixed_heun": self.heun,
                 "fixed_rk4": self.rk4,
             }
-            if not solver_type in options.keys():
+            if solver_type not in options.keys():
                 raise ValueError("Unknown solver type '{:}'".format(solver_type))
             self.node = options[self.solver_type]
 
@@ -52,7 +52,7 @@ class ODELSTMCell(nn.Module):
 
     def solve_fixed(self, x, ts):
         ts = ts.view(-1, 1)
-        for i in range(3):  # 3 unfolds
+        for _i in range(3):  # 3 unfolds
             x = self.node(x, ts * (1.0 / 3))
         return x
 

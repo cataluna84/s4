@@ -895,15 +895,15 @@ def make_blocks(
 
         downsample = None
         if stride != 1 or inplanes != planes * block_fn.expansion:
-            down_kwargs = dict(
-                in_channels=inplanes,
-                out_channels=planes * block_fn.expansion,
-                kernel_size=down_kernel_size,
-                stride=stride,
-                dilation=dilation,
-                first_dilation=prev_dilation,
-                norm_layer=kwargs.get("norm_layer"),
-            )
+            down_kwargs = {
+                "in_channels": inplanes,
+                "out_channels": planes * block_fn.expansion,
+                "kernel_size": down_kernel_size,
+                "stride": stride,
+                "dilation": dilation,
+                "first_dilation": prev_dilation,
+                "norm_layer": kwargs.get("norm_layer"),
+            }
             downsample = (
                 downsample_avg(**down_kwargs)
                 if avg_down
@@ -937,7 +937,7 @@ def make_blocks(
 
         stages.append((stage_name, nn.Sequential(*blocks)))
         feature_info.append(
-            dict(num_chs=inplanes, reduction=net_stride, module=stage_name)
+            {"num_chs": inplanes, "reduction": net_stride, "module": stage_name}
         )
 
     return stages, feature_info
@@ -1029,7 +1029,7 @@ class ResNet(nn.Module):
         block_args=None,
     ):
         super(ResNet, self).__init__()
-        block_args = block_args or dict()
+        block_args = block_args or {}
         assert output_stride in (8, 16, 32)
         self.num_classes = num_classes
         self.drop_rate = drop_rate
@@ -1065,7 +1065,7 @@ class ResNet(nn.Module):
             )
         self.bn1 = norm_layer(inplanes)
         self.act1 = act_layer(inplace=True)
-        self.feature_info = [dict(num_chs=inplanes, reduction=2, module="act1")]
+        self.feature_info = [{"num_chs": inplanes, "reduction": 2, "module": "act1"}]
 
         # Stem pooling. The name 'maxpool' remains for weight compatibility.
         if replace_stem_pool:
@@ -1137,7 +1137,7 @@ class ResNet(nn.Module):
 
     @torch.jit.ignore
     def init_weights(self, zero_init_last=True):
-        for n, m in self.named_modules():
+        for _n, m in self.named_modules():
             if isinstance(m, nn.Conv2d):
                 nn.init.kaiming_normal_(m.weight, mode="fan_out", nonlinearity="relu")
             elif isinstance(m, nn.BatchNorm2d):
@@ -1150,10 +1150,10 @@ class ResNet(nn.Module):
 
     @torch.jit.ignore
     def group_matcher(self, coarse=False):
-        matcher = dict(
-            stem=r"^conv1|bn1|maxpool",
-            blocks=r"^layer(\d+)" if coarse else r"^layer(\d+)\.(\d+)",
-        )
+        matcher = {
+            "stem": r"^conv1|bn1|maxpool",
+            "blocks": r"^layer(\d+)" if coarse else r"^layer(\d+)\.(\d+)",
+        }
         return matcher
 
     @torch.jit.ignore
@@ -1728,7 +1728,7 @@ def ecaresnet26t(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep_tiered",
         avg_down=True,
-        block_args=dict(attn_layer="eca"),
+        block_args={"attn_layer": "eca"},
         **kwargs,
     )
     return _create_resnet("ecaresnet26t", pretrained, **model_args)
@@ -1743,7 +1743,7 @@ def ecaresnet50d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep",
         avg_down=True,
-        block_args=dict(attn_layer="eca"),
+        block_args={"attn_layer": "eca"},
         **kwargs,
     )
     return _create_resnet("ecaresnet50d", pretrained, **model_args)
@@ -1764,7 +1764,7 @@ def resnetrs50(pretrained=False, **kwargs):
         stem_type="deep",
         replace_stem_pool=True,
         avg_down=True,
-        block_args=dict(attn_layer=attn_layer),
+        block_args={"attn_layer": attn_layer},
         **kwargs,
     )
     return _create_resnet("resnetrs50", pretrained, **model_args)
@@ -1785,7 +1785,7 @@ def resnetrs101(pretrained=False, **kwargs):
         stem_type="deep",
         replace_stem_pool=True,
         avg_down=True,
-        block_args=dict(attn_layer=attn_layer),
+        block_args={"attn_layer": attn_layer},
         **kwargs,
     )
     return _create_resnet("resnetrs101", pretrained, **model_args)
@@ -1806,7 +1806,7 @@ def resnetrs152(pretrained=False, **kwargs):
         stem_type="deep",
         replace_stem_pool=True,
         avg_down=True,
-        block_args=dict(attn_layer=attn_layer),
+        block_args={"attn_layer": attn_layer},
         **kwargs,
     )
     return _create_resnet("resnetrs152", pretrained, **model_args)
@@ -1827,7 +1827,7 @@ def resnetrs200(pretrained=False, **kwargs):
         stem_type="deep",
         replace_stem_pool=True,
         avg_down=True,
-        block_args=dict(attn_layer=attn_layer),
+        block_args={"attn_layer": attn_layer},
         **kwargs,
     )
     return _create_resnet("resnetrs200", pretrained, **model_args)
@@ -1848,7 +1848,7 @@ def resnetrs270(pretrained=False, **kwargs):
         stem_type="deep",
         replace_stem_pool=True,
         avg_down=True,
-        block_args=dict(attn_layer=attn_layer),
+        block_args={"attn_layer": attn_layer},
         **kwargs,
     )
     return _create_resnet("resnetrs270", pretrained, **model_args)
@@ -1869,7 +1869,7 @@ def resnetrs350(pretrained=False, **kwargs):
         stem_type="deep",
         replace_stem_pool=True,
         avg_down=True,
-        block_args=dict(attn_layer=attn_layer),
+        block_args={"attn_layer": attn_layer},
         **kwargs,
     )
     return _create_resnet("resnetrs350", pretrained, **model_args)
@@ -1890,7 +1890,7 @@ def resnetrs420(pretrained=False, **kwargs):
         stem_type="deep",
         replace_stem_pool=True,
         avg_down=True,
-        block_args=dict(attn_layer=attn_layer),
+        block_args={"attn_layer": attn_layer},
         **kwargs,
     )
     return _create_resnet("resnetrs420", pretrained, **model_args)
@@ -1907,7 +1907,7 @@ def ecaresnet50d_pruned(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep",
         avg_down=True,
-        block_args=dict(attn_layer="eca"),
+        block_args={"attn_layer": "eca"},
         **kwargs,
     )
     return _create_resnet("ecaresnet50d_pruned", pretrained, pruned=True, **model_args)
@@ -1925,7 +1925,7 @@ def ecaresnet50t(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep_tiered",
         avg_down=True,
-        block_args=dict(attn_layer="eca"),
+        block_args={"attn_layer": "eca"},
         **kwargs,
     )
     return _create_resnet("ecaresnet50t", pretrained, **model_args)
@@ -1939,7 +1939,7 @@ def ecaresnetlight(pretrained=False, **kwargs):
         layers=[1, 1, 11, 3],
         stem_width=32,
         avg_down=True,
-        block_args=dict(attn_layer="eca"),
+        block_args={"attn_layer": "eca"},
         **kwargs,
     )
     return _create_resnet("ecaresnetlight", pretrained, **model_args)
@@ -1954,7 +1954,7 @@ def ecaresnet101d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep",
         avg_down=True,
-        block_args=dict(attn_layer="eca"),
+        block_args={"attn_layer": "eca"},
         **kwargs,
     )
     return _create_resnet("ecaresnet101d", pretrained, **model_args)
@@ -1971,7 +1971,7 @@ def ecaresnet101d_pruned(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep",
         avg_down=True,
-        block_args=dict(attn_layer="eca"),
+        block_args={"attn_layer": "eca"},
         **kwargs,
     )
     return _create_resnet("ecaresnet101d_pruned", pretrained, pruned=True, **model_args)
@@ -1986,7 +1986,7 @@ def ecaresnet200d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep",
         avg_down=True,
-        block_args=dict(attn_layer="eca"),
+        block_args={"attn_layer": "eca"},
         **kwargs,
     )
     return _create_resnet("ecaresnet200d", pretrained, **model_args)
@@ -2001,7 +2001,7 @@ def ecaresnet269d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep",
         avg_down=True,
-        block_args=dict(attn_layer="eca"),
+        block_args={"attn_layer": "eca"},
         **kwargs,
     )
     return _create_resnet("ecaresnet269d", pretrained, **model_args)
@@ -2022,7 +2022,7 @@ def ecaresnext26t_32x4d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep_tiered",
         avg_down=True,
-        block_args=dict(attn_layer="eca"),
+        block_args={"attn_layer": "eca"},
         **kwargs,
     )
     return _create_resnet("ecaresnext26t_32x4d", pretrained, **model_args)
@@ -2043,7 +2043,7 @@ def ecaresnext50t_32x4d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep_tiered",
         avg_down=True,
-        block_args=dict(attn_layer="eca"),
+        block_args={"attn_layer": "eca"},
         **kwargs,
     )
     return _create_resnet("ecaresnext50t_32x4d", pretrained, **model_args)
@@ -2137,7 +2137,7 @@ def seresnetaa50d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep",
         avg_down=True,
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnetaa50d", pretrained, **model_args)
@@ -2148,7 +2148,7 @@ def seresnet18(pretrained=False, **kwargs):
     model_args = dict(
         block=BasicBlock,
         layers=[2, 2, 2, 2],
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnet18", pretrained, **model_args)
@@ -2159,7 +2159,7 @@ def seresnet34(pretrained=False, **kwargs):
     model_args = dict(
         block=BasicBlock,
         layers=[3, 4, 6, 3],
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnet34", pretrained, **model_args)
@@ -2170,7 +2170,7 @@ def seresnet50(pretrained=False, **kwargs):
     model_args = dict(
         block=Bottleneck,
         layers=[3, 4, 6, 3],
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnet50", pretrained, **model_args)
@@ -2184,7 +2184,7 @@ def seresnet50t(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep_tiered",
         avg_down=True,
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnet50t", pretrained, **model_args)
@@ -2195,7 +2195,7 @@ def seresnet101(pretrained=False, **kwargs):
     model_args = dict(
         block=Bottleneck,
         layers=[3, 4, 23, 3],
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnet101", pretrained, **model_args)
@@ -2206,7 +2206,7 @@ def seresnet152(pretrained=False, **kwargs):
     model_args = dict(
         block=Bottleneck,
         layers=[3, 8, 36, 3],
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnet152", pretrained, **model_args)
@@ -2220,7 +2220,7 @@ def seresnet152d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep",
         avg_down=True,
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnet152d", pretrained, **model_args)
@@ -2235,7 +2235,7 @@ def seresnet200d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep",
         avg_down=True,
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnet200d", pretrained, **model_args)
@@ -2250,7 +2250,7 @@ def seresnet269d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep",
         avg_down=True,
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnet269d", pretrained, **model_args)
@@ -2270,7 +2270,7 @@ def seresnext26d_32x4d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep",
         avg_down=True,
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnext26d_32x4d", pretrained, **model_args)
@@ -2291,7 +2291,7 @@ def seresnext26t_32x4d(pretrained=False, **kwargs):
         stem_width=32,
         stem_type="deep_tiered",
         avg_down=True,
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnext26t_32x4d", pretrained, **model_args)
@@ -2314,7 +2314,7 @@ def seresnext50_32x4d(pretrained=False, **kwargs):
         layers=[3, 4, 6, 3],
         cardinality=32,
         base_width=4,
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnext50_32x4d", pretrained, **model_args)
@@ -2327,7 +2327,7 @@ def seresnext101_32x4d(pretrained=False, **kwargs):
         layers=[3, 4, 23, 3],
         cardinality=32,
         base_width=4,
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnext101_32x4d", pretrained, **model_args)
@@ -2340,7 +2340,7 @@ def seresnext101_32x8d(pretrained=False, **kwargs):
         layers=[3, 4, 23, 3],
         cardinality=32,
         base_width=8,
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("seresnext101_32x8d", pretrained, **model_args)
@@ -2356,7 +2356,7 @@ def senet154(pretrained=False, **kwargs):
         stem_type="deep",
         down_kernel_size=3,
         block_reduce_first=2,
-        block_args=dict(attn_layer="se"),
+        block_args={"attn_layer": "se"},
         **kwargs,
     )
     return _create_resnet("senet154", pretrained, **model_args)

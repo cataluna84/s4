@@ -9,7 +9,7 @@ import torch
 def bitreversal_po2(n):
     m = int(math.log(n) / math.log(2))
     perm = np.arange(n).reshape(n, 1)
-    for i in range(m):
+    for _i in range(m):
         n1 = perm.shape[0] // 2
         perm = np.hstack((perm[:n1], perm[n1:]))
     return perm.squeeze(0)
@@ -76,7 +76,7 @@ def decode(hilberts, num_dims, num_bits):
       into a uint64.  Are you sure you need that many points on your Hilbert
       curve?
       """
-            % (num_dims, num_bits)
+            % (num_dims, num_bits, num_dims * num_bits)
         )
 
     # Handle the case where we got handed a naked integer.

@@ -158,7 +158,7 @@ class _CelebA(VisionDataset):
             print("Files already downloaded and verified")
             return
 
-        for file_id, md5, filename in self.file_list:
+        for file_id, _md5, filename in self.file_list:
             gdown.download(
                 f"https://drive.google.com/uc?id={file_id}",
                 os.path.join(self.root, self.base_folder, filename),

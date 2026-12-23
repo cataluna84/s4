@@ -20,7 +20,7 @@ try:
     from apex import amp
 
     APEX_AVAILABLE = True
-except:
+except (ImportError, OSError):
     APEX_AVAILABLE = False
 
 # linear attention classes with softmax kernel
@@ -70,7 +70,7 @@ def causal_linear_attention(q, k, v, eps=1e-6, need_weights=False):
 
     with cuda_context():
         if autocast_enabled:
-            q, k, v = map(lambda t: t.float(), (q, k, v))
+            q, k, v = (t.float() for t in (q, k, v))
         out = causal_dot_product_fn(q, k, v)
         if need_weights:
             attn = torch.einsum("...te,...se,...s", q, k, D_inv)

@@ -8,7 +8,6 @@ def get_parameters(model):
     parametrized_params = []
 
     def get_parametrized_params(mod):
-        nonlocal parametrized_params
         if isinstance(mod, Parametrization):
             parametrized_params.append(mod.A)
 
@@ -69,7 +68,6 @@ class Parametrization(nn.Module):
         #  get rid of self._B so that it has to be recomputed the next time that
         #  self.B is accessed
         def hook(grad):
-            nonlocal self
             self._B = None
 
         self.A.register_hook(hook)

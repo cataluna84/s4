@@ -89,7 +89,9 @@ class VariableMemoryProjection(nn.Module):
         elif self.measure == "tlagt":
             self.transition = TLagTAdaptiveTransitionManual(self.order)
         else:
-            assert False, f"VariableMemoryProjection: measure {measure} not allowed"
+            raise AssertionError(
+                f"VariableMemoryProjection: measure {measure} not allowed"
+            )
 
         # Cached tensors
         self.register_buffer("I", torch.eye(self.order))
@@ -146,7 +148,9 @@ class VariableMemoryProjection(nn.Module):
 
 
 class ToeplitzMemoryProjection(nn.Module):
-    def __init__(self, order, measure, measure_args={}):
+    def __init__(self, order, measure, measure_args=None):
+        if measure_args is None:
+            measure_args = {}
         super().__init__()
         self.N = order
 
@@ -158,7 +162,9 @@ class ToeplitzMemoryProjection(nn.Module):
             beta = measure_args.get("beta", 0.01)
             self.transition = GLagTCumsumAdaptiveTransition(self.N, alpha, beta)
         else:
-            assert False, f"ToeplitzMemoryProjection: measure {measure} not supported"
+            raise AssertionError(
+                f"ToeplitzMemoryProjection: measure {measure} not supported"
+            )
 
         e = torch.zeros(self.N)
         e[0] = 1
@@ -195,7 +201,7 @@ class HiPPOQRNN(SequenceModule):
         variable=False,
         dt=0.01,
         measure="lagt",
-        measure_args={},
+        measure_args=None,
         dropout=0.0,
     ):
         super().__init__()

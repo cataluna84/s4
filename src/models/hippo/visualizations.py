@@ -283,8 +283,6 @@ class HiPPO(nn.Module):
         else:
             eval_matrix = self.eval_matrix
 
-        m = self.measure[self.measure != 0.0]
-
         c = c.unsqueeze(-1)
         y = eval_matrix.to(c) @ c
         return y.squeeze(-1).flip(-1)
@@ -364,7 +362,7 @@ def plot(T, dt, N, freq):
 
     # plt.xlabel('Time (normalized)', labelpad=-10)
     plt.legend()
-    plt.savefig(f"function_approximation.pdf", bbox_inches="tight")
+    plt.savefig("function_approximation.pdf", bbox_inches="tight")
     plt.show()
     plt.close()
 
@@ -411,7 +409,6 @@ def animate_hippo(
     np.random.seed(seed)
 
     vals = np.arange(0, int(T / dt) + 1)
-    L = int(T / dt) + 1
 
     u = torch.FloatTensor(whitesignal(T, dt, freq=freq))
     u = F.pad(u, (1, 0))

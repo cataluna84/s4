@@ -99,7 +99,7 @@ class TransposedLinear(nn.Module):
             self.bias = nn.Parameter(torch.empty(d_output))
             bound = 1 / math.sqrt(d_input)
             nn.init.uniform_(self.bias, -bound, bound)
-            setattr(self.bias, "_optim", {"weight_decay": 0.0})
+            self.bias._optim = {"weight_decay": 0.0}
         else:
             self.bias = 0.0
 

@@ -89,8 +89,8 @@ class TransposedLN(nn.Module):
         if self.scalar:
             self.m = nn.Parameter(torch.zeros(1))
             self.s = nn.Parameter(torch.ones(1))
-            setattr(self.m, "_optim", {"weight_decay": 0.0})
-            setattr(self.s, "_optim", {"weight_decay": 0.0})
+            self.m._optim = {"weight_decay": 0.0}
+            self.s._optim = {"weight_decay": 0.0}
         else:
             self.ln = nn.LayerNorm(d)
 

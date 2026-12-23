@@ -21,6 +21,7 @@ class CosineWarmup(torch.optim.lr_scheduler.CosineAnnealingLR):
                 "To get the last learning rate computed by the scheduler, "
                 "please use `get_last_lr()`.",
                 UserWarning,
+                stacklevel=2,
             )
 
         if self.last_epoch == self.warmup_step:  # also covers the case where both are 0

@@ -40,14 +40,14 @@ def add_optimizer_hooks(
             nn.LayerNorm,
             nn.LocalResponseNorm,
         )
-    for mn, m in model.named_modules():
+    for _mn, m in model.named_modules():
         for pn, p in m.named_parameters():
             if (
                 (not bias_weight_decay and pn.endswith("bias"))
                 or getattr(p, "_no_weight_decay", False)
                 or isinstance(m, blacklist_weight_modules)
             ):
-                setattr(p, "_optim", {"weight_decay": 0.0})
+                p._optim = {"weight_decay": 0.0}
 
 
 def group_parameters_for_optimizer(
@@ -164,31 +164,29 @@ def group_parameters_for_optimizer(
     if weight_decay == 0.0 or not no_decay:
         param_groups = [
             {
-                "params": [param_dict[pn] for pn in sorted(list(no_decay | decay))],
+                "params": [param_dict[pn] for pn in sorted(no_decay | decay)],
                 "weight_decay": weight_decay,
             }
         ]
     else:
         param_groups = [
             {
-                "params": [param_dict[pn] for pn in sorted(list(decay))],
+                "params": [param_dict[pn] for pn in sorted(decay)],
                 "weight_decay": weight_decay,
             },
             {
-                "params": [param_dict[pn] for pn in sorted(list(no_decay))],
+                "params": [param_dict[pn] for pn in sorted(no_decay)],
                 "weight_decay": 0.0,
             },
         ]
     # Add parameters with special hyperparameters
     # Unique dicts
     hps = [
-        dict(s) for s in set(frozenset(param_dict[pn]._optim.items()) for pn in special)
+        dict(s) for s in {frozenset(param_dict[pn]._optim.items()) for pn in special}
     ]
     for hp in hps:
         params = [
-            param_dict[pn]
-            for pn in sorted(list(special))
-            if param_dict[pn]._optim == hp
+            param_dict[pn] for pn in sorted(special) if param_dict[pn]._optim == hp
         ]
         param_groups.append({"params": params, **hp})
 

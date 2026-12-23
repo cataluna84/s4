@@ -56,7 +56,7 @@ class Platypus(SequenceModule):
         d,
         d_model=-1,  # overloading this term, same as memory_order or N
         measure="legs",  # 'legs', 'legt' main ones; can also try 'lagt'
-        measure_args={},
+        measure_args=None,
         # 0 means no learn, 1 means same A matrix for each hidden feature H, 2 means different A
         # matrix per feature. 1 does not change parameter count. 2 adds parameters but does not
         # slow down
@@ -77,6 +77,8 @@ class Platypus(SequenceModule):
         N: the order of the HiPPO projection
         dt: discretization step size - should be roughly inverse to the length of the sequence
         """
+        if measure_args is None:
+            measure_args = {}
         super().__init__()
         self.d = d
         self.N = d_model if d_model > 0 else d

@@ -36,7 +36,7 @@ class SequenceUNet(SequenceModule):
         self,
         d_model,
         n_layers,
-        pool=[],
+        pool=(),
         pool_mode="linear",
         expand=1,
         ff=2,

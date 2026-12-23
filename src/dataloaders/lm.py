@@ -381,7 +381,7 @@ class WikiText2(SequenceDataset):
 
     def _save_to_cache(self):
         cache_path = (
-            self.data_dir / f"cache.pt"
+            self.data_dir / "cache.pt"
         )  # TODO name could include vocab_kwargs to disambiguate
         with distributed.sync_workers() as rank:
             if rank == 0:
@@ -391,11 +391,13 @@ class WikiText2(SequenceDataset):
                         cache_path,
                     )
                     logging.info(f"Saved dataset to {cache_path}...")
-                except:
-                    pass
+                except (OSError, RuntimeError):
+                    logging.warning(
+                        "Could not write dataset cache %s", cache_path, exc_info=True
+                    )
 
     def _load_from_cache(self):
-        cache_path = self.data_dir / f"cache.pt"
+        cache_path = self.data_dir / "cache.pt"
         if cache_path.exists():
             logging.info("Loading cached dataset...")
             self.vocab, self.train, self.valid, self.test = torch.load(cache_path)

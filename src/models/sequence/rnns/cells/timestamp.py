@@ -72,7 +72,7 @@ class TimeMemoryCell(MemoryCell):
         elif discretization in bilinear_aliases:
             self.transition_fn = partial(self.transition.bilinear, **kwargs)
         else:
-            assert False
+            raise AssertionError()
 
     def update_memory(self, m, u, t0, t1):
         """This class is intended to be subclassed to the LTI or LSI cases."""

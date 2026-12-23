@@ -69,7 +69,7 @@ class Gate(nn.Module):
         elif self.mechanism in ["GT"]:
             self.W_g = preact_ctor(*preact_args)
         else:
-            assert False, f"Gating type {self.mechanism} is not supported."
+            raise AssertionError(f"Gating type {self.mechanism} is not supported.")
 
     def forward(self, *inputs):
         if self.mechanism == "N":

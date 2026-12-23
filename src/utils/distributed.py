@@ -116,11 +116,10 @@ def all_reduce_tensor(value, op="sum"):
             raise RuntimeError("Unsupported reduce op")
 
         backend = torch.distributed.get_backend()
-        if backend == torch.distributed.Backend.NCCL:
-            device = torch.device("cuda")
-        elif backend == torch.distributed.Backend.GLOO:
-            device = torch.device("cpu")
-        else:
+        if backend not in (
+            torch.distributed.Backend.NCCL,
+            torch.distributed.Backend.GLOO,
+        ):
             raise RuntimeError("Unsupported distributed backend")
 
         tensor = value

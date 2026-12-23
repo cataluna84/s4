@@ -453,10 +453,10 @@ class SpeechCommands09(AbstractAudioDataset):
 
     def setup(self):
         with open(join(self.path, "validation_list.txt")) as f:
-            validation_files = set([line.rstrip() for line in f.readlines()])
+            validation_files = {line.rstrip() for line in f.readlines()}
 
         with open(join(self.path, "testing_list.txt")) as f:
-            test_files = set([line.rstrip() for line in f.readlines()])
+            test_files = {line.rstrip() for line in f.readlines()}
 
         # Get all files in the paths named after CLASSES
         self.file_names = []

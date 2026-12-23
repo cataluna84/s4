@@ -63,7 +63,7 @@ class DefaultCollateMixin:
         assert len(z) == len(
             cls._collate_arg_names
         ), "Specify a name for each auxiliary data item returned by dataset"
-        return x, y, {k: v for k, v in zip(cls._collate_arg_names, z)}
+        return x, y, dict(zip(cls._collate_arg_names, z))
 
     @classmethod
     def _collate(cls, batch, *args, **kwargs):

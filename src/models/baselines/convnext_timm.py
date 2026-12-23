@@ -59,93 +59,93 @@ def _cfg(url="", **kwargs):
     }
 
 
-default_cfgs = dict(
-    convnext_tiny=_cfg(
+default_cfgs = {
+    "convnext_tiny": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_tiny_1k_224_ema.pth"
     ),
-    convnext_small=_cfg(
+    "convnext_small": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_small_1k_224_ema.pth"
     ),
-    convnext_base=_cfg(
+    "convnext_base": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_base_1k_224_ema.pth"
     ),
-    convnext_large=_cfg(
+    "convnext_large": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_large_1k_224_ema.pth"
     ),
-    convnext_nano_hnf=_cfg(url=""),
-    convnext_tiny_hnf=_cfg(
+    "convnext_nano_hnf": _cfg(url=""),
+    "convnext_tiny_hnf": _cfg(
         url=(
             "https://github.com/rwightman/pytorch-image-models/releases/download/"
             "v0.1-rsb-weights/convnext_tiny_hnf_a2h-ab7e9df2.pth"
         ),
         crop_pct=0.95,
     ),
-    convnext_tiny_in22ft1k=_cfg(
+    "convnext_tiny_in22ft1k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_tiny_22k_1k_224.pth"
     ),
-    convnext_small_in22ft1k=_cfg(
+    "convnext_small_in22ft1k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_small_22k_1k_224.pth"
     ),
-    convnext_base_in22ft1k=_cfg(
+    "convnext_base_in22ft1k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_base_22k_1k_224.pth"
     ),
-    convnext_large_in22ft1k=_cfg(
+    "convnext_large_in22ft1k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_large_22k_1k_224.pth"
     ),
-    convnext_xlarge_in22ft1k=_cfg(
+    "convnext_xlarge_in22ft1k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_xlarge_22k_1k_224_ema.pth"
     ),
-    convnext_tiny_384_in22ft1k=_cfg(
+    "convnext_tiny_384_in22ft1k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_tiny_22k_1k_384.pth",
         input_size=(3, 384, 384),
         pool_size=(12, 12),
         crop_pct=1.0,
     ),
-    convnext_small_384_in22ft1k=_cfg(
+    "convnext_small_384_in22ft1k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_small_22k_1k_384.pth",
         input_size=(3, 384, 384),
         pool_size=(12, 12),
         crop_pct=1.0,
     ),
-    convnext_base_384_in22ft1k=_cfg(
+    "convnext_base_384_in22ft1k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_base_22k_1k_384.pth",
         input_size=(3, 384, 384),
         pool_size=(12, 12),
         crop_pct=1.0,
     ),
-    convnext_large_384_in22ft1k=_cfg(
+    "convnext_large_384_in22ft1k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_large_22k_1k_384.pth",
         input_size=(3, 384, 384),
         pool_size=(12, 12),
         crop_pct=1.0,
     ),
-    convnext_xlarge_384_in22ft1k=_cfg(
+    "convnext_xlarge_384_in22ft1k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_xlarge_22k_1k_384_ema.pth",
         input_size=(3, 384, 384),
         pool_size=(12, 12),
         crop_pct=1.0,
     ),
-    convnext_tiny_in22k=_cfg(
+    "convnext_tiny_in22k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_tiny_22k_224.pth",
         num_classes=21841,
     ),
-    convnext_small_in22k=_cfg(
+    "convnext_small_in22k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_small_22k_224.pth",
         num_classes=21841,
     ),
-    convnext_base_in22k=_cfg(
+    "convnext_base_in22k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_base_22k_224.pth",
         num_classes=21841,
     ),
-    convnext_large_in22k=_cfg(
+    "convnext_large_in22k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_large_22k_224.pth",
         num_classes=21841,
     ),
-    convnext_xlarge_in22k=_cfg(
+    "convnext_xlarge_in22k": _cfg(
         url="https://dl.fbaipublicfiles.com/convnext/convnext_xlarge_22k_224.pth",
         num_classes=21841,
     ),
-)
+}
 
 
 def _is_contiguous(tensor: torch.Tensor) -> bool:
@@ -279,8 +279,8 @@ class TransposedLN(nn.Module):
         super().__init__()
         self.m = nn.Parameter(torch.zeros(1))
         self.s = nn.Parameter(torch.ones(1))
-        setattr(self.m, "_optim", {"weight_decay": 0.0})
-        setattr(self.s, "_optim", {"weight_decay": 0.0})
+        self.m._optim = {"weight_decay": 0.0}
+        self.s._optim = {"weight_decay": 0.0}
 
     def forward(self, x):
         s, m = torch.std_mean(x, dim=1, unbiased=False, keepdim=True)
@@ -847,16 +847,16 @@ class ConvNeXt(nn.Module):
 
     @torch.jit.ignore
     def group_matcher(self, coarse=False):
-        return dict(
-            stem=r"^stem",
-            blocks=r"^stages\.(\d+)"
+        return {
+            "stem": r"^stem",
+            "blocks": r"^stages\.(\d+)"
             if coarse
             else [
                 (r"^stages\.(\d+)\.downsample", (0,)),  # blocks
                 (r"^stages\.(\d+)\.blocks\.(\d+)", None),
                 (r"^norm_pre", (99999,)),
             ],
-        )
+        }
 
     @torch.jit.ignore
     def set_grad_checkpointing(self, enable=True):
@@ -947,7 +947,7 @@ def _create_convnext(variant, pretrained=False, **kwargs):
         pretrained,
         default_cfg=default_cfgs[variant],
         pretrained_filter_fn=checkpoint_filter_fn,
-        feature_cfg=dict(out_indices=(0, 1, 2, 3), flatten_sequential=True),
+        feature_cfg={"out_indices": (0, 1, 2, 3), "flatten_sequential": True},
         **kwargs,
     )
     return model
@@ -1635,16 +1635,16 @@ class ConvNeXt3D(nn.Module):
 
     @torch.jit.ignore
     def group_matcher(self, coarse=False):
-        return dict(
-            stem=r"^stem",
-            blocks=r"^stages\.(\d+)"
+        return {
+            "stem": r"^stem",
+            "blocks": r"^stages\.(\d+)"
             if coarse
             else [
                 (r"^stages\.(\d+)\.downsample", (0,)),  # blocks
                 (r"^stages\.(\d+)\.blocks\.(\d+)", None),
                 (r"^norm_pre", (99999,)),
             ],
-        )
+        }
 
     @torch.jit.ignore
     def set_grad_checkpointing(self, enable=True):
@@ -1692,7 +1692,7 @@ def _create_convnext3d(variant, pretrained=False, **kwargs):
         pretrained,
         default_cfg=default_cfgs[variant],
         pretrained_filter_fn=checkpoint_filter_fn,
-        feature_cfg=dict(out_indices=(0, 1, 2, 3), flatten_sequential=True),
+        feature_cfg={"out_indices": (0, 1, 2, 3), "flatten_sequential": True},
         **kwargs,
     )
     return model
@@ -1724,8 +1724,6 @@ def convnext_timm_tiny_2d_to_3d(model, state_dict, ignore_head=True, normalize=T
     prefix = list(state_dict.keys())[0].split(".")[
         0
     ]  # grab prefix in the keys for state_dict params
-
-    old_state_dict = copy.deepcopy(state_dict)
 
     # loop through keys (in either)
     # only check `weights`
@@ -1870,10 +1868,8 @@ def convnext_timm_tiny_s4nd_2d_to_3d(model, state_dict, ignore_head=True, jank=F
                     # matching case, shapes, match, load into new_state_dict as is
                     new_state_dict[key_with_prefix] = state_dict[old_key_with_prefix]
             # something went wrong, the keys don't actually match (and they should)!
-            except:
-                print("unmatched key", key)
-                breakpoint()
-                # continue
+            except KeyError as exc:
+                raise KeyError(f"Unmatched checkpoint key {key}") from exc
 
     return new_state_dict
 
@@ -1885,17 +1881,17 @@ if __name__ == "__main__":
         stem_l_max=[16, 16],
         downsample_type="s4nd",
         downsample_glu=True,
-        stage_layers=[dict(dt_min=0.1, dt_max=1.0)] * 4,
-        stem_layer=dict(dt_min=0.1, dt_max=1.0, init="fourier"),
-        layer=dict(
-            _name_="s4nd",
-            bidirectional=True,
-            init="fourier",
-            dt_min=0.01,
-            dt_max=1.0,
-            n_ssm=1,
-            return_state=False,
-        ),
+        stage_layers=[{"dt_min": 0.1, "dt_max": 1.0}] * 4,
+        stem_layer={"dt_min": 0.1, "dt_max": 1.0, "init": "fourier"},
+        layer={
+            "_name_": "s4nd",
+            "bidirectional": True,
+            "init": "fourier",
+            "dt_min": 0.01,
+            "dt_max": 1.0,
+            "n_ssm": 1,
+            "return_state": False,
+        },
         img_size=[224, 224],
     )
 
@@ -1912,18 +1908,18 @@ if __name__ == "__main__":
         stem_l_max=[100, 16, 16],
         downsample_type="s4nd",
         downsample_glu=True,
-        stage_layers=[dict(dt_min=0.1, dt_max=1.0)] * 4,
-        stem_layer=dict(dt_min=0.1, dt_max=1.0, init="fourier"),
-        layer=dict(
-            _name_="s4nd",
-            bidirectional=True,
-            init="fourier",
-            dt_min=0.01,
-            dt_max=1.0,
-            n_ssm=1,
-            contract_version=1,
-            return_state=False,
-        ),
+        stage_layers=[{"dt_min": 0.1, "dt_max": 1.0}] * 4,
+        stem_layer={"dt_min": 0.1, "dt_max": 1.0, "init": "fourier"},
+        layer={
+            "_name_": "s4nd",
+            "bidirectional": True,
+            "init": "fourier",
+            "dt_min": 0.01,
+            "dt_max": 1.0,
+            "n_ssm": 1,
+            "contract_version": 1,
+            "return_state": False,
+        },
         video_size=[100, 224, 224],
     )
 

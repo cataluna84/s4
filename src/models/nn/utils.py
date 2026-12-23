@@ -57,10 +57,7 @@ def wrap_kwargs(f):
     sig = inspect.signature(f)
     # Check if f already has kwargs
     has_kwargs = any(
-        [
-            param.kind == inspect.Parameter.VAR_KEYWORD
-            for param in sig.parameters.values()
-        ]
+        param.kind == inspect.Parameter.VAR_KEYWORD for param in sig.parameters.values()
     )
     if has_kwargs:
 

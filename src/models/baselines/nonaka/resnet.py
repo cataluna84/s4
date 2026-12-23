@@ -25,7 +25,7 @@ def conv(in_planes, out_planes, stride=1, kernel_size=3):
 class BasicBlock1d(nn.Module):
     expansion = 1
 
-    def __init__(self, inplanes, planes, stride=1, kernel_size=[3, 3], downsample=None):
+    def __init__(self, inplanes, planes, stride=1, kernel_size=(3, 3), downsample=None):
         super().__init__()
 
         # if(isinstance(kernel_size,int)): kernel_size = [kernel_size,kernel_size//2+1]
@@ -149,7 +149,7 @@ class ResNet1d(nn.Sequential):
         if pooling_stem is True:
             layers_tmp.append(nn.MaxPool1d(kernel_size=3, stride=2, padding=1))
         # backbone
-        for i, l in enumerate(layers):
+        for i, _l in enumerate(layers):
             if i == 0:
                 layers_tmp.append(
                     self._make_layer(
@@ -206,7 +206,7 @@ class ResNet1d(nn.Sequential):
         layers = []
         layers.append(block(self.inplanes, planes, stride, kernel_size, downsample))
         self.inplanes = planes * block.expansion
-        for i in range(1, blocks):
+        for _i in range(1, blocks):
             layers.append(block(self.inplanes, planes))
 
         return nn.Sequential(*layers)
@@ -252,15 +252,15 @@ def resnet1d152(**kwargs):
 
 # original used kernel_size_stem = 8
 def resnet1d_wang(**kwargs):
-    if not ("kernel_size" in kwargs.keys()):
+    if "kernel_size" not in kwargs.keys():
         kwargs["kernel_size"] = [5, 3]
-    if not ("kernel_size_stem" in kwargs.keys()):
+    if "kernel_size_stem" not in kwargs.keys():
         kwargs["kernel_size_stem"] = 7
-    if not ("stride_stem" in kwargs.keys()):
+    if "stride_stem" not in kwargs.keys():
         kwargs["stride_stem"] = 1
-    if not ("pooling_stem" in kwargs.keys()):
+    if "pooling_stem" not in kwargs.keys():
         kwargs["pooling_stem"] = False
-    if not ("inplanes" in kwargs.keys()):
+    if "inplanes" not in kwargs.keys():
         kwargs["inplanes"] = 128
 
     return ResNet1d(BasicBlock1d, [1, 1, 1], **kwargs)
