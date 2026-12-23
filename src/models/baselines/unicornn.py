@@ -7,11 +7,12 @@ This code implements a fast CUDA version of the stacked UnICORNN model.
 We emphasise that this code builds up on the fast CUDA implementation of the IndRNN https://github.com/Sunnydreamrain/IndRNN_pytorch.
 """
 
+from collections import namedtuple
+
 import torch
 import torch.nn as nn
 from torch.autograd import Function
 from torch.nn import Parameter
-from collections import namedtuple
 
 from src.models.sequence.base import SequenceModule, TransposedModule
 
@@ -306,7 +307,7 @@ class UnICORNN(SequenceModule):
         alpha,
         n_layers,
         dropout=0.1,
-        **kwargs
+        **kwargs,
     ):
         if not _unicornn_available:
             raise ImportError(
@@ -344,7 +345,6 @@ class UnICORNN(SequenceModule):
                 param.data.fill_(0.0)
 
     def forward(self, input, *args, **kwargs):
-
         input = input.transpose(0, 1)
 
         rnnoutputs = {}

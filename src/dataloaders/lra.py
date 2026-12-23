@@ -4,28 +4,30 @@ import io
 import logging
 import os
 import pickle
-from pathlib import Path
-
 from collections import Counter, OrderedDict
+from pathlib import Path
 from typing import Dict, List, Optional
+
+import pandas as pd
 import torch
-from torch import nn
 import torch.nn.functional as F
-
-from tokenizers import Tokenizer, normalizers
-from tokenizers.pre_tokenizers import Whitespace
-from tokenizers.models import WordLevel
-from tokenizers.processors import TemplateProcessing
-from tokenizers.normalizers import NFD, Lowercase, StripAccents
-from tokenizers.trainers import WordLevelTrainer
-
 import torchvision
+from datasets import DatasetDict, Value, load_dataset
 from einops.layers.torch import Rearrange, Reduce
 from PIL import Image  # Only used for Pathfinder
-from datasets import DatasetDict, Value, load_dataset
+from tokenizers import Tokenizer, normalizers
+from tokenizers.models import WordLevel
+from tokenizers.normalizers import NFD, Lowercase, StripAccents
+from tokenizers.pre_tokenizers import Whitespace
+from tokenizers.processors import TemplateProcessing
+from tokenizers.trainers import WordLevelTrainer
+from torch import nn
 
-from src.dataloaders.base import default_data_path, SequenceDataset, ImageResolutionSequenceDataset
-import pandas as pd 
+from src.dataloaders.base import (
+    ImageResolutionSequenceDataset,
+    SequenceDataset,
+    default_data_path,
+)
 
 
 # LRA tokenizer renames ']' to 'X' and delete parentheses as their tokenizer removes
@@ -34,9 +36,13 @@ import pandas as pd
 def listops_tokenizer(s):
     return s.translate({ord("]"): ord("X"), ord("("): None, ord(")"): None}).split()
 
+
 def create_vocab_from_iterable(
-    iterable, min_freq: int = 1, specials: Optional[List[str]] = None, special_first: bool = True
-) :
+    iterable,
+    min_freq: int = 1,
+    specials: Optional[List[str]] = None,
+    special_first: bool = True,
+):
     r"""Code which maps tokens to indices.
 
     Note that the ordering in which key value pairs were inserted in the `ordered_dict` will be respected when building the vocab.
@@ -52,7 +58,7 @@ def create_vocab_from_iterable(
         list: A list of tokens
         int: The size of the vocabulary without the eventual special tokens
     Examples:
- 
+
     """
     counter = Counter()
     for tokens in iterable:
@@ -63,7 +69,7 @@ def create_vocab_from_iterable(
 
     # TODO (louis): I am not certain if the vocab size should include special
     # tokens or not,this line does not include them, just in case you need it
-    #vocab_size = len(ordered_dict)
+    # vocab_size = len(ordered_dict)
 
     specials = specials or []
     for token in specials:
@@ -80,7 +86,8 @@ def create_vocab_from_iterable(
     else:
         tokens.extend(specials)
 
-    return {token:id for id, token in enumerate(tokens)}
+    return {token: id for id, token in enumerate(tokens)}
+
 
 def tokens_to_indices(tokens, vocab):
     """
@@ -94,7 +101,9 @@ def tokens_to_indices(tokens, vocab):
         list: A list of indices corresponding to the input tokens.
     """
 
-    return [vocab[token] if token in vocab.keys() else vocab['<unk>'] for token in tokens]
+    return [
+        vocab[token] if token in vocab.keys() else vocab["<unk>"] for token in tokens
+    ]
 
 
 class IMDB(SequenceDataset):
@@ -137,7 +146,7 @@ class IMDB(SequenceDataset):
 
         if stage == "test" and hasattr(self, "dataset_test"):
             return
-        
+
         dataset, self.tokenizer, self.vocab = self.process_dataset()
         self.vocab_size = len(self.vocab)
         print(
@@ -163,14 +172,12 @@ class IMDB(SequenceDataset):
         xs, ys = zip(*[(data["input_ids"], data["label"]) for data in batch])
         lengths = torch.tensor([len(x) for x in xs])
         if self.level == "char":
-            padding_val = self.vocab['<pad>']
-        else : 
+            padding_val = self.vocab["<pad>"]
+        else:
             padding_val = self.tokenizer.token_to_id("[PAD]")
-        
-        xs = nn.utils.rnn.pad_sequence(
-            xs, padding_value=padding_val, batch_first=True
-        )
-    
+
+        xs = nn.utils.rnn.pad_sequence(xs, padding_value=padding_val, batch_first=True)
+
         ys = torch.tensor(ys)
         return xs, ys, {"lengths": lengths}
 
@@ -190,16 +197,23 @@ class IMDB(SequenceDataset):
         if self.level == "word":
             tokenizer = Tokenizer(WordLevel(unk_token="[UNK]"))
             tokenizer.pre_tokenizer = Whitespace()
-            tokenizer.normalizer = normalizers.Sequence([NFD(), Lowercase(), StripAccents()])
+            tokenizer.normalizer = normalizers.Sequence(
+                [NFD(), Lowercase(), StripAccents()]
+            )
             tokenizer.post_processor = TemplateProcessing(
                 single="[CLS] $A [SEP]",
                 pair="[CLS] $A [SEP] $B:1 [SEP]:1",
                 special_tokens=[("[CLS]", 1), ("[SEP]", 2)],
             )
-            trainer = WordLevelTrainer(min_frequency = self.min_freq, special_tokens=["[UNK]", "[CLS]", "[SEP]", "[PAD]", "[MASK]"])
+            trainer = WordLevelTrainer(
+                min_frequency=self.min_freq,
+                special_tokens=["[UNK]", "[CLS]", "[SEP]", "[PAD]", "[MASK]"],
+            )
             tokenizer.train_from_iterator(dataset["train"]["text"], trainer=trainer)
             tokenizer.enable_truncation(max_length=l_max)
-            tokenize = lambda example: {'input_ids' : tokenizer.encode(example["text"]).ids}
+            tokenize = lambda example: {
+                "input_ids": tokenizer.encode(example["text"]).ids
+            }
             dataset = dataset.map(
                 tokenize,
                 remove_columns=["text"],
@@ -226,52 +240,56 @@ class IMDB(SequenceDataset):
                 + (["<bos>"] if self.append_bos else [])
                 + (["<eos>"] if self.append_eos else [])
             )
-            vocab = create_vocab_from_iterable(dataset['train']["tokens"], specials=special_tokens)
-            
+            vocab = create_vocab_from_iterable(
+                dataset["train"]["tokens"], specials=special_tokens
+            )
+
             numericalize = lambda example: {
                 "input_ids": tokens_to_indices(
                     (["<bos>"] if self.append_bos else [])
                     + example["tokens"]
-                    + (["<eos>"] if self.append_eos else []), 
+                    + (["<eos>"] if self.append_eos else []),
                     vocab=vocab,
                 )
             }
 
             dataset = dataset.map(
-            numericalize,
-            remove_columns=["tokens"],
-            keep_in_memory=True,
-            load_from_cache_file=False,
-            num_proc=max(self.n_workers, 1),
+                numericalize,
+                remove_columns=["tokens"],
+                keep_in_memory=True,
+                load_from_cache_file=False,
+                num_proc=max(self.n_workers, 1),
             )
-    
+
         if cache_dir is not None:
             self._save_to_cache(dataset, tokenizer, vocab, cache_dir)
         return dataset, tokenizer, vocab
 
     def _save_to_cache(self, dataset, tokenizer, vocab, cache_dir):
         cache_dir = self.cache_dir / self._cache_dir_name
-        os.makedirs(cache_dir, exist_ok=True)  # Create the directory if it doesn't exist
+        os.makedirs(
+            cache_dir, exist_ok=True
+        )  # Create the directory if it doesn't exist
         logger = logging.getLogger(__name__)
         logger.info(f"Saving to cache at {str(cache_dir)}")
-        if self.level == "char": # The tokenizer is a vanilla list tokenizer
+        if self.level == "char":  # The tokenizer is a vanilla list tokenizer
             with open(cache_dir / "tokenizer.pkl", "wb") as f:
                 pickle.dump(tokenizer, f)
             with open(cache_dir / "vocab.pkl", "wb") as g:
-                pickle.dump(vocab, g)    
-        else : # The tokenizer is a HF tokenizer
+                pickle.dump(vocab, g)
+        else:  # The tokenizer is a HF tokenizer
             tokenizer.save(str(cache_dir / "tokenizer.json"))
         dataset.save_to_disk(str(cache_dir))
-        
+
     def _load_from_cache(self, cache_dir):
         assert cache_dir.is_dir()
         logger = logging.getLogger(__name__)
         logger.info(f"Load from cache at {str(cache_dir)}")
         dataset = DatasetDict.load_from_disk(str(cache_dir))
         if self.level == "word":
-            tokenizer = Tokenizer.from_file(str(cache_dir/"tokenizer.json"))
+            tokenizer = Tokenizer.from_file(str(cache_dir / "tokenizer.json"))
             vocab = tokenizer.get_vocab()
-        else : 
+        else:
             with open(cache_dir / "tokenizer.pkl", "rb") as f:
                 tokenizer = pickle.load(f)
             with open(cache_dir / "vocab.pkl", "rb") as f:
@@ -283,7 +301,9 @@ class IMDB(SequenceDataset):
     def _cache_dir_name(self):
         return f"l_max-{self.l_max}-level-{self.level}-min_freq-{self.min_freq}-append_bos-{self.append_bos}-append_eos-{self.append_eos}"
 
+
 import pandas as pd
+
 
 class TabularDataset(torch.utils.data.Dataset):
     def __init__(
@@ -301,15 +321,17 @@ class TabularDataset(torch.utils.data.Dataset):
 
         format = format.lower()
         assert format in ["tsv", "csv"]
-        
+
         if format == "csv":
             self._data = pd.read_csv(os.path.expanduser(path), **csv_reader_params)
         elif format == "tsv":
-            self._data = pd.read_csv(os.path.expanduser(path), sep="\t", **csv_reader_params)
-        
+            self._data = pd.read_csv(
+                os.path.expanduser(path), sep="\t", **csv_reader_params
+            )
+
         if skip_header:
             self._data = self._data.iloc[1:]
-        
+
         if col_idx is not None:
             self._data = self._data.iloc[:, col_idx]
 
@@ -320,7 +342,6 @@ class TabularDataset(torch.utils.data.Dataset):
 
     def __getitem__(self, idx):
         return self._data[idx]
-
 
 
 class ListOps(SequenceDataset):
@@ -422,26 +443,24 @@ class ListOps(SequenceDataset):
             load_from_cache_file=False,
             num_proc=max(self.n_workers, 1),
         )
-        
 
         special_tokens = (
-                ["<pad>", "<unk>"]
-                + (["<bos>"] if self.append_bos else [])
-                + (["<eos>"] if self.append_eos else [])
-            )
-        
+            ["<pad>", "<unk>"]
+            + (["<bos>"] if self.append_bos else [])
+            + (["<eos>"] if self.append_eos else [])
+        )
+
         vocab = create_vocab_from_iterable(
-            dataset["train"]["tokens"], 
-            specials=special_tokens
-            )
-        
+            dataset["train"]["tokens"], specials=special_tokens
+        )
+
         self.pad_token_id = 0
 
         numericalize = lambda example: {
             "input_ids": tokens_to_indices(
                 (["<bos>"] if self.append_bos else [])
                 + example["tokens"]
-                + (["<eos>"] if self.append_eos else []), 
+                + (["<eos>"] if self.append_eos else []),
                 vocab=vocab,
             )
         }
@@ -454,12 +473,14 @@ class ListOps(SequenceDataset):
         )
 
         if cache_dir is not None:
-            self._save_to_cache(dataset, tokenizer,vocab, cache_dir)
+            self._save_to_cache(dataset, tokenizer, vocab, cache_dir)
         return dataset, tokenizer, vocab
 
     def _save_to_cache(self, dataset, tokenizer, vocab, cache_dir):
         cache_dir = self.cache_dir / self._cache_dir_name
-        os.makedirs(cache_dir, exist_ok=True)  # Create the directory if it doesn't exist
+        os.makedirs(
+            cache_dir, exist_ok=True
+        )  # Create the directory if it doesn't exist
         logger = logging.getLogger(__name__)
         logger.info(f"Saving to cache at {str(cache_dir)}")
         dataset.save_to_disk(str(cache_dir))
@@ -478,6 +499,7 @@ class ListOps(SequenceDataset):
         with open(cache_dir / "vocab.pkl", "rb") as f:
             vocab = pickle.load(f)
         return dataset, tokenizer, vocab
+
 
 class PathFinderDataset(torch.utils.data.Dataset):
     """Path Finder dataset."""
@@ -528,6 +550,7 @@ class PathFinderDataset(torch.utils.data.Dataset):
             sample = self.transform(sample)
         return sample, target
 
+
 class PathFinder(ImageResolutionSequenceDataset):
     _name_ = "pathfinder"
     d_input = 1
@@ -569,7 +592,9 @@ class PathFinder(ImageResolutionSequenceDataset):
             )
         else:
             if self.center:
-                transform_list.append(torchvision.transforms.Normalize(mean=0.5, std=0.5))
+                transform_list.append(
+                    torchvision.transforms.Normalize(mean=0.5, std=0.5)
+                )
         if self.sequential:
             # If tokenize, it makes more sense to get rid of the channel dimension
             transform_list.append(
@@ -618,6 +643,7 @@ class PathFinder(ImageResolutionSequenceDataset):
             [train_len, val_len, test_len],
             generator=torch.Generator().manual_seed(self.seed),
         )
+
 
 class AAN(SequenceDataset):
     _name_ = "aan"
@@ -701,8 +727,8 @@ class AAN(SequenceDataset):
             # Pad both to same length
             # Shape (batch, length)
             L = max(xs1.size(1), xs2.size(1))
-            xs1 = F.pad(xs1, (0, L-xs1.size(1)), value=self.vocab["<pad>"])
-            xs2 = F.pad(xs2, (0, L-xs2.size(1)), value=self.vocab["<pad>"])
+            xs1 = F.pad(xs1, (0, L - xs1.size(1)), value=self.vocab["<pad>"])
+            xs2 = F.pad(xs2, (0, L - xs2.size(1)), value=self.vocab["<pad>"])
             ys = torch.tensor(ys)
             # return xs1, xs2, ys, lengths1, lengths2
 
@@ -753,17 +779,17 @@ class AAN(SequenceDataset):
         )
         self.pad_token_id = 0
 
-        special_tokens=(
-                ["<pad>", "<unk>"]
-                + (["<bos>"] if self.append_bos else [])
-                + (["<eos>"] if self.append_eos else [])
-            )
-        
+        special_tokens = (
+            ["<pad>", "<unk>"]
+            + (["<bos>"] if self.append_bos else [])
+            + (["<eos>"] if self.append_eos else [])
+        )
+
         vocab = create_vocab_from_iterable(
-            dataset["train"]["tokens1"] + dataset["train"]["tokens2"], 
-            specials=special_tokens)
-        
-    
+            dataset["train"]["tokens1"] + dataset["train"]["tokens2"],
+            specials=special_tokens,
+        )
+
         encode = lambda text: tokens_to_indices(
             (["<bos>"] if self.append_bos else [])
             + text
@@ -784,12 +810,14 @@ class AAN(SequenceDataset):
         )
 
         if cache_dir is not None:
-            self._save_to_cache(dataset, tokenizer,vocab, cache_dir)
+            self._save_to_cache(dataset, tokenizer, vocab, cache_dir)
         return dataset, tokenizer, vocab
 
     def _save_to_cache(self, dataset, tokenizer, vocab, cache_dir):
         cache_dir = self.cache_dir / self._cache_dir_name
-        os.makedirs(cache_dir, exist_ok=True)  # Create the directory if it doesn't exist
+        os.makedirs(
+            cache_dir, exist_ok=True
+        )  # Create the directory if it doesn't exist
         logger = logging.getLogger(__name__)
         logger.info(f"Saving to cache at {str(cache_dir)}")
         dataset.save_to_disk(str(cache_dir))
@@ -797,7 +825,6 @@ class AAN(SequenceDataset):
             pickle.dump(tokenizer, f)
         with open(cache_dir / "vocab.pkl", "wb") as f:
             pickle.dump(vocab, f)
-        
 
     def _load_from_cache(self, cache_dir):
         assert cache_dir.is_dir()

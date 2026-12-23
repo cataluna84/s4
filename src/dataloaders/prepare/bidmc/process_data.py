@@ -1,11 +1,11 @@
 import os
+
+import data_loader as data
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
-
 import sktime
+from sklearn.model_selection import train_test_split
 from sktime.datasets import load_from_tsfile_to_dataframe
-import data_loader as data
 
 DATA_PATH = "data/"
 
@@ -32,7 +32,7 @@ def split_data(
 
 
 def _to_numpy(X):
-    """ Convert DataFrame of series into numpy array """
+    """Convert DataFrame of series into numpy array"""
     return np.stack([np.stack(x) for x in X.to_numpy()]).swapaxes(-1, -2)
 
 

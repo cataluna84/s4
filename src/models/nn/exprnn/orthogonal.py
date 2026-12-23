@@ -3,8 +3,9 @@
 import torch
 import torch.nn as nn
 
-from .parametrization import Parametrization
 from src.models.nn.activation import ModReLU
+
+from .parametrization import Parametrization
 
 
 class Orthogonal(Parametrization):
@@ -44,7 +45,7 @@ class Orthogonal(Parametrization):
         A = A - A.t()
         B = base.mm(self.param(A))
         if self.d_input != self.d_output:
-            B = B[:self.d_input, :self.d_output]
+            B = B[: self.d_input, : self.d_output]
         return B
 
     def project(self, base):
@@ -68,8 +69,12 @@ class OrthogonalRNN(nn.Module):
         super(OrthogonalRNN, self).__init__()
         self.d_input = d_input
         self.d_model = d_model
-        self.recurrent_kernel = Orthogonal(d_model, d_model, initializer_skew, mode, param=param)
-        self.input_kernel = nn.Linear(in_features=self.d_input, out_features=self.d_model, bias=False)
+        self.recurrent_kernel = Orthogonal(
+            d_model, d_model, initializer_skew, mode, param=param
+        )
+        self.input_kernel = nn.Linear(
+            in_features=self.d_input, out_features=self.d_model, bias=False
+        )
         self.nonlinearity = ModReLU(d_model)
 
         self.reset_parameters()

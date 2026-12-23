@@ -1,14 +1,13 @@
+# delegates
+import inspect
+import re
+from enum import Enum
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from src.models.baselines.nonaka.basic_conv1d import create_head1d, Flatten
-
-from enum import Enum
-import re
-
-# delegates
-import inspect
+from src.models.baselines.nonaka.basic_conv1d import Flatten, create_head1d
 
 
 def delegates(to=None, keep=False):
@@ -359,6 +358,7 @@ class XResNet1d(nn.Sequential):
     def forward(self, x, *args, **kwargs):
         y = super().forward(x.transpose(-1, -2))
         return y, None
+
 
 # xresnets
 def _xresnet1d(expansion, layers, **kwargs):

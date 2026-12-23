@@ -1,10 +1,10 @@
 # Copyright 2021 The ODE-LSTM Authors. All Rights Reserved.
 """Adapted from ODE-LSTM https://github.com/mlech26l/ode-lstms/."""
 
+import pytorch_lightning as pl
 import torch
 import torch.nn as nn
 from torchdyn.models import NeuralDE
-import pytorch_lightning as pl
 from torchmetrics.functional import accuracy
 
 
@@ -106,7 +106,7 @@ class ODELSTM(nn.Module):
         last_output = torch.zeros((batch_size, self.d_output), device=device)
 
         if timespans is None:
-            timespans = x.new_ones(x.shape[:-1]+(1,)) / x.shape[1]
+            timespans = x.new_ones(x.shape[:-1] + (1,)) / x.shape[1]
 
         for t in range(seq_len):
             inputs = x[:, t]
