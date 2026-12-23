@@ -51,13 +51,26 @@ Three phases of advancing the dependencies to the latest:
 2. CUDA 12.6, PyTorch 2.6.0, Python 3.12
 3. CUDA 12.8, PyTorch 2.7.0, Python 3.13
 
-So new example installation (TBA):
+For phase 2, use a host with a compatible NVIDIA driver and create a dedicated
+Python 3.12 environment. Run these commands from the repository root with
+Python 3.12 and its venv module available, or install uv to provision Python.
+
 ```sh
-# (TBA) A script that helps install CUDA on a Ubuntu 22.04 machine.
+make py312
+. ../s4-cu126/bin/activate
+make pt260
+make lib
+python -m pip check
 ```
-```sh
-pip install -r requirements.txt
-```
+
+`make py312` creates or checks `../s4-cu126` without changing the system
+interpreter. To use a different directory, run `make py312 S4_VENV=/path/to/env`
+and activate that environment before installing dependencies.
+
+`make pt260` installs the CUDA 12.6 wheels pinned in `constraints.txt` and
+requires an active virtual environment. For the optional custom kernels,
+`make cu126` checks that `nvcc` on your path reports CUDA 12.6. Both targets
+leave system drivers and the host toolkit untouched.
 
 The three phases will be verified on Colab with [notebooks/colab.ipynb](notebooks/colab.ipynb).
 

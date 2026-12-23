@@ -1,14 +1,12 @@
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-
-from src.models.baselines.nonaka.basic_conv1d import create_head1d, Flatten
-
-from enum import Enum
-import re
-
 # delegates
 import inspect
+import re
+from enum import Enum
+
+import torch
+import torch.nn as nn
+
+from src.models.baselines.nonaka.basic_conv1d import SqueezeExcite1d, create_head1d
 
 
 def delegates(to=None, keep=False):
@@ -80,7 +78,8 @@ def BatchNorm(nf, ndim=2, norm_type=NormType.Batch, **kwargs):
 
 
 class ConvLayer(nn.Sequential):
-    "Create a sequence of convolutional (`ni` to `nf`), ReLU (if `use_activ`) and `norm_type` layers."
+    """Create a sequence of convolutional (`ni` to `nf`), ReLU (if `use_activ`) and
+    `norm_type` layers."""
 
     def __init__(
         self,
@@ -129,7 +128,15 @@ class ConvLayer(nn.Sequential):
         if bn:
             act_bn.append(BatchNorm(nf, norm_type=norm_type, ndim=ndim))
         if inn:
-            act_bn.append(InstanceNorm(nf, norm_type=norm_type, ndim=ndim))
+            act_bn.append(
+                _get_norm(
+                    "InstanceNorm",
+                    nf,
+                    ndim,
+                    zero=norm_type == NormType.InstanceZero,
+                    affine=True,
+                )
+            )
         if bn_1st:
             act_bn.reverse()
         layers += act_bn
@@ -228,8 +235,15 @@ class ResBlock(nn.Module):
         self.convs = nn.Sequential(*layers)
         convpath = [self.convs]
         if reduction:
-            convpath.append(SEModule(nf, reduction=reduction, act_cls=act_cls))
+            if ndim == 1:
+                convpath.append(SqueezeExcite1d(nf, reduction))
+            else:
+                from fastai.layers import SEModule
+
+                convpath.append(SEModule(nf, reduction=reduction, act_cls=act_cls))
         if sa:
+            from fastai.layers import SimpleSelfAttention
+
             convpath.append(SimpleSelfAttention(nf, ks=1, sym=sym))
         self.convpath = nn.Sequential(*convpath)
         idpath = []
@@ -244,7 +258,7 @@ class ResBlock(nn.Module):
         return self.act(self.convpath(x) + self.idpath(x))
 
 
-######################### adapted from vison.models.xresnet
+# adapted from vison.models.xresnet
 def init_cnn(m):
     if getattr(m, "bias", None) is not None:
         nn.init.constant_(m.bias, 0)
@@ -359,6 +373,7 @@ class XResNet1d(nn.Sequential):
     def forward(self, x, *args, **kwargs):
         y = super().forward(x.transpose(-1, -2))
         return y, None
+
 
 # xresnets
 def _xresnet1d(expansion, layers, **kwargs):

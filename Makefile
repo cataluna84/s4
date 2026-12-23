@@ -3,14 +3,15 @@
 .ONESHELL:
 
 autoformat:
-	black src/ checkpoints/ models/
-	isort --atomic src/ checkpoints/ models/
-	docformatter --in-place --recursive src checkpoints models
+	black src/ checkpoints/ models/ tests/
+	isort --atomic src/ checkpoints/ models/ tests/
+	docformatter --in-place --recursive src checkpoints models tests
 
 lint:
-	isort -c src/ checkpoints/ models/
-	black src/ checkpoints/ models/ --check
-	flake8 src/ checkpoints/ models/
+	set -e
+	isort -c src/ checkpoints/ models/ tests/
+	black src/ checkpoints/ models/ tests/ --check
+	flake8 src/ checkpoints/ models/ tests/
 
 dev:
 	pip install -r requirements-dev.txt
@@ -24,33 +25,36 @@ torchtext: lib
 	git submodule update --init --recursive
 	python setup.py clean install
 
+# Check the compiler separately for users building the optional CUDA kernels.
 cu126:
-	#nvcc -V  # See original CUDA versions
-	sudo apt-get update
-	#sudo dpkg -l | grep -E "nvidia|cuda"  # See related packages
-	sudo apt-get --allow-change-held-packages --purge remove "nvidia*" "libnvidia-*" "*cublas*" "cuda*" "nsight*"
-	sudo rm -rf /usr/bin/nvidia*
-	sudo rm -rf /usr/lib64-nvidia/*  # This path is Colab's weird choice and the folder is locked by other processes
-	sudo rm -rf /opt/nvidia
-	sudo rm -rf /opt/bin/nvidia-*
-	sudo apt-get autoremove -y
-	sudo apt-get autoclean
-	wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
-	sudo dpkg -i cuda-keyring_1.1-1_all.deb
-	sudo apt-get update
-	echo 'debconf debconf/frontend select Noninteractive' | sudo debconf-set-selections
-	sudo apt-get -y install cuda-12-6
-	sudo apt-get autoremove -y
-	sudo apt-get autoclean
-	#nvcc -V  # See updated CUDA versions
-	sudo update-alternatives --display cuda
+	@nvcc --version | grep -F 'release 12.6,' || {
+		echo "Expected CUDA 12.6 nvcc on PATH for building the custom kernels." >&2
+		exit 1
+	}
 
-pt260: cu126
-	pip uninstall -y torch torchaudio torchvision
-	pip install "torch>=2.6.0,<2.7" torchaudio torchvision --index-url https://download.pytorch.org/whl/cu126
+pt260:
+	python -m pip --require-virtualenv install -c constraints.txt \
+		--index-url https://download.pytorch.org/whl/cu126 torch torchaudio torchvision
+
+# Keep the phase 2 interpreter separate from the system and notebook kernels.
+S4_VENV ?= ../s4-cu126
 
 py312:
-	sudo add-apt-repository -y ppa:deadsnakes/ppa
-	DEBIAN_FRONTEND=noninteractive sudo apt-get install -y python3.12-full
-	sudo update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.12 3
-	python -m ensurepip
+	@set -eu
+	if [ ! -e "$(S4_VENV)" ]; then
+		if command -v python3.12 >/dev/null && python3.12 -c 'import ensurepip, venv' 2>/dev/null; then
+			python3.12 -m venv "$(S4_VENV)"
+		elif command -v uv >/dev/null; then
+			uv venv --python 3.12 --seed "$(S4_VENV)"
+		else
+			echo "Install Python 3.12 with venv support or uv, then retry make py312." >&2
+			exit 1
+		fi
+	fi
+	if [ ! -f "$(S4_VENV)/pyvenv.cfg" ] || ! "$(S4_VENV)/bin/python" -c \
+		'import sys; sys.exit(sys.version_info[:2] != (3, 12) or sys.prefix == sys.base_prefix)'; then
+		echo "Expected a Python 3.12 virtual environment at $(S4_VENV). Choose another S4_VENV." >&2
+		exit 1
+	fi
+	"$(S4_VENV)/bin/python" -m pip --version
+	echo 'Activate with . "$(S4_VENV)/bin/activate"'

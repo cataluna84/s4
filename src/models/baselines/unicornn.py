@@ -4,14 +4,16 @@ Adapted from https://github.com/tk-rusch/unicornn/blob/main/health_care/network.
 
 Original docstring:
 This code implements a fast CUDA version of the stacked UnICORNN model.
-We emphasise that this code builds up on the fast CUDA implementation of the IndRNN https://github.com/Sunnydreamrain/IndRNN_pytorch.
+We emphasise that this code builds up on the fast CUDA implementation of the IndRNN
+https://github.com/Sunnydreamrain/IndRNN_pytorch.
 """
+
+from collections import namedtuple
 
 import torch
 import torch.nn as nn
 from torch.autograd import Function
 from torch.nn import Parameter
-from collections import namedtuple
 
 from src.models.sequence.base import SequenceModule, TransposedModule
 
@@ -43,10 +45,12 @@ extern "C" {
         return (float)1/(cosh(x)*cosh(x));
     }
     __global__ void unicornn_fwd( const float * __restrict__ x,
-                            const float * __restrict__ weight_hh, const float * __restrict__ hy_initial,
+                            const float * __restrict__ weight_hh,
+                            const float * __restrict__ hy_initial,
                             const float * __restrict__ hz_initial, float * __restrict__ hy_final,
                             float * __restrict__ hz_final,
-                            const int len, const int batch, const int d_model, const float * __restrict__ c,
+                            const int len, const int batch, const int d_model,
+                            const float * __restrict__ c,
                             double dt, double alpha,
                             float * __restrict__ hy_all)
     {
@@ -71,10 +75,12 @@ extern "C" {
         *(hz_final + col) = hz;
     }
     __global__ void unicornn_bwd(const float * __restrict__ x,
-                             const float * __restrict__ weight_hh, const float * __restrict__ hy_final,
+                             const float * __restrict__ weight_hh,
+                             const float * __restrict__ hy_final,
                              const float * __restrict__ hz_final,
                             const float * __restrict__ grad_h,
-                            const int len, const int batch, const int d_model, const float * __restrict__ c,
+                            const int len, const int batch, const int d_model,
+                            const float * __restrict__ c,
                             double dt, double alpha, float * __restrict__ grad_x,
                             float * __restrict__ grad_weight_hh, float * __restrict__ grad_c)
     {
@@ -96,16 +102,19 @@ extern "C" {
         for (int row = len-1; row >= 0; --row)
         {
             delta_dt = delta_y*dt*sigmoid_grad(c_cur)*hz;
-            // reconstruct hidden states based on the final hidden state using adjoint symplectic Euler:
+            // reconstruct hidden states based on the final hidden state using adjoint
+            // symplectic Euler:
             hy=hy-dt*sigmoid(c_cur)*hz;
             hz=hz+dt*sigmoid(c_cur)*(activation(hy*weight_hh_cur+(*xp))+alpha*hy);
             delta_z += delta_y*dt*sigmoid(c_cur);
             gweight_hh -= delta_z*dt*sigmoid(c_cur)*calc_grad_activation(hy*weight_hh_cur+(*xp))*hy;
-            gc += delta_dt-delta_z*(dt*sigmoid_grad(c_cur)*(activation(hy*weight_hh_cur+(*xp))+alpha*hy));
+            gc += delta_dt-delta_z*(dt*sigmoid_grad(c_cur)
+                    *(activation(hy*weight_hh_cur+(*xp))+alpha*hy));
             *gxp = -delta_z*dt*sigmoid(c_cur)*calc_grad_activation(hy*weight_hh_cur+(*xp));
             if(row==0)break;
             ghp -= ncols;
-            delta_y += -delta_z*dt*sigmoid(c_cur)*(calc_grad_activation(hy*weight_hh_cur+(*xp))*weight_hh_cur+alpha) + (*ghp);
+            delta_y += -delta_z*dt*sigmoid(c_cur)
+                    *(calc_grad_activation(hy*weight_hh_cur+(*xp))*weight_hh_cur+alpha) + (*ghp);
             xp -= ncols;
             gxp -= ncols;
         }
@@ -306,7 +315,7 @@ class UnICORNN(SequenceModule):
         alpha,
         n_layers,
         dropout=0.1,
-        **kwargs
+        **kwargs,
     ):
         if not _unicornn_available:
             raise ImportError(
@@ -323,7 +332,7 @@ class UnICORNN(SequenceModule):
         # denseinput = LinearInitovertime(d_input, nhid)
         # self.DIs.append(denseinput)
         # for x in range(self.nlayers - 1):
-        for x in range(self.nlayers):
+        for _ in range(self.nlayers):
             denseinput = LinearInitovertime(d_model, d_model)
             self.DIs.append(denseinput)
         # self.classifier = nn.Linear(nhid, d_output)
@@ -344,7 +353,6 @@ class UnICORNN(SequenceModule):
                 param.data.fill_(0.0)
 
     def forward(self, input, *args, **kwargs):
-
         input = input.transpose(0, 1)
 
         rnnoutputs = {}

@@ -1,2 +1,43 @@
-from .transforms_wav import *
-from .transforms_stft import *
+from .transforms_stft import (
+    AddBackgroundNoiseOnSTFT,
+    AudioFromSTFT,
+    DeleteSTFT,
+    FixSTFTDimension,
+    StretchAudioOnSTFT,
+    TimeshiftAudioOnSTFT,
+    ToMelSpectrogramFromSTFT,
+    ToSTFT,
+)
+from .transforms_wav import (
+    AddBackgroundNoise,
+    ChangeAmplitude,
+    ChangeSpeedAndPitchAudio,
+    FixAudioLength,
+    LoadAudio,
+    StretchAudio,
+    TimeshiftAudio,
+    ToMelSpectrogram,
+    ToTensor,
+    should_apply_transform,
+)
+
+__all__ = [
+    "AddBackgroundNoise",
+    "AddBackgroundNoiseOnSTFT",
+    "AudioFromSTFT",
+    "ChangeAmplitude",
+    "ChangeSpeedAndPitchAudio",
+    "DeleteSTFT",
+    "FixAudioLength",
+    "FixSTFTDimension",
+    "LoadAudio",
+    "StretchAudio",
+    "StretchAudioOnSTFT",
+    "TimeshiftAudio",
+    "TimeshiftAudioOnSTFT",
+    "ToMelSpectrogram",
+    "ToMelSpectrogramFromSTFT",
+    "ToSTFT",
+    "ToTensor",
+    "should_apply_transform",
+]
