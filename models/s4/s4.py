@@ -1634,7 +1634,13 @@ class SSMKernelDPLR(SSMKernelDiag):
         K = self.forward(L=self.l_max)[0]
 
         self._setup_step()
-        K_ = krylov(self.l_max, self.dA, self.dB, self.dC)
+        # Evaluate the impulse response directly to keep this file self-contained.
+        state = self.dB
+        outputs = []
+        for _ in range(K.size(-1)):
+            outputs.append(contract("chn,hn->ch", self.dC, state).real)
+            state = contract("hmn,hn->hm", self.dA, state)
+        K_ = torch.stack(outputs, dim=-1)
 
         diff = K - K_
         print("checking DPLR Kernel construction", torch.sum(diff**2))

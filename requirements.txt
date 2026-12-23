@@ -23,6 +23,7 @@ transformers>=4.48.2,<4.49  # For some schedulers
 
 # Model specific packges
 # pytorch-fast-transformers # for Performer
+# fastai  # Optional XResNet self-attention and 2D squeeze-and-excitation layers
 
 # Dataset specific packages
 datasets>=3.2.0,<3.3  # LRA

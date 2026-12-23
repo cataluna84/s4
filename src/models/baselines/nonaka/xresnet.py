@@ -6,7 +6,7 @@ from enum import Enum
 import torch
 import torch.nn as nn
 
-from src.models.baselines.nonaka.basic_conv1d import create_head1d
+from src.models.baselines.nonaka.basic_conv1d import SqueezeExcite1d, create_head1d
 
 
 def delegates(to=None, keep=False):
@@ -128,7 +128,15 @@ class ConvLayer(nn.Sequential):
         if bn:
             act_bn.append(BatchNorm(nf, norm_type=norm_type, ndim=ndim))
         if inn:
-            act_bn.append(InstanceNorm(nf, norm_type=norm_type, ndim=ndim))
+            act_bn.append(
+                _get_norm(
+                    "InstanceNorm",
+                    nf,
+                    ndim,
+                    zero=norm_type == NormType.InstanceZero,
+                    affine=True,
+                )
+            )
         if bn_1st:
             act_bn.reverse()
         layers += act_bn
@@ -227,8 +235,15 @@ class ResBlock(nn.Module):
         self.convs = nn.Sequential(*layers)
         convpath = [self.convs]
         if reduction:
-            convpath.append(SEModule(nf, reduction=reduction, act_cls=act_cls))
+            if ndim == 1:
+                convpath.append(SqueezeExcite1d(nf, reduction))
+            else:
+                from fastai.layers import SEModule
+
+                convpath.append(SEModule(nf, reduction=reduction, act_cls=act_cls))
         if sa:
+            from fastai.layers import SimpleSelfAttention
+
             convpath.append(SimpleSelfAttention(nf, ks=1, sym=sym))
         self.convpath = nn.Sequential(*convpath)
         idpath = []

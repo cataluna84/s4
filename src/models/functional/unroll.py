@@ -28,9 +28,9 @@ def shift_up(a, s=None, drop=True, dim=0):
 def interleave(a, b, uneven=False, dim=0):
     """Interleave two tensors of same shape"""
     # assert(a.shape == b.shape)
-    assert dim == 0  # TODO temporary to make handling uneven case easier
     if dim < 0:
-        dim = N + dim
+        dim += a.ndim
+    assert dim == 0  # Uneven inputs are sliced along the leading dimension.
     if uneven:
         a_ = a[-1:, ...]
         a = a[:-1, ...]

@@ -24,17 +24,16 @@ class LipschitzRNN_ODE(nn.Module):
 
     def __init__(self, d_model, beta, gamma, init_std):
         super().__init__()
-        self.device = get_device()
 
         self.gamma = gamma
         self.beta = beta
 
         self.tanh = nn.Tanh()
 
-        self.z = torch.zeros(d_model)
+        self.register_buffer("z", torch.zeros(d_model), persistent=False)
         self.C = nn.Parameter(gaussian_init_(d_model, std=init_std))
         self.B = nn.Parameter(gaussian_init_(d_model, std=init_std))
-        self.I = torch.eye(d_model).to(self.device)
+        self.register_buffer("I", torch.eye(d_model), persistent=False)
         self.i = 0
 
     def forward(self, t, h):

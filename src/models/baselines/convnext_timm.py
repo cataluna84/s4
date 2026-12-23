@@ -1653,10 +1653,13 @@ class ConvNeXt3D(nn.Module):
     def get_classifier(self):
         return self.head.fc
 
-    def reset_classifier(self, num_classes=0, **kwargs):
+    def reset_classifier(self, num_classes=0, global_pool=None, **kwargs):
         if global_pool is not None:
-            self.head.global_pool = nn.AdaptiveAvgPool
+            if global_pool != "avg":
+                raise ValueError("ConvNeXt3D only supports average pooling")
+            self.head.global_pool = nn.AdaptiveAvgPool3d(1)
             self.head.flatten = nn.Flatten(1)
+        self.num_classes = num_classes
         self.head.fc = (
             nn.Linear(self.num_features, num_classes)
             if num_classes > 0

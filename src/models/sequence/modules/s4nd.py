@@ -12,6 +12,7 @@ import src.utils.train
 from src.models.nn import Activation, DropoutNd, LinearActivation
 from src.models.sequence import SequenceModule
 from src.models.sequence.kernels import registry as kernel_registry
+from src.models.sequence.kernels.ssm import param_transform
 
 log = src.utils.train.get_logger(__name__)
 
@@ -143,7 +144,6 @@ class S4ND(SequenceModule):
         self._kernel_channels = channels
         self.kernel = nn.ModuleList(
             [
-                # SSKernel(self.h, N=self.n, L=L, channels=channels, verbose=verbose, **kernel_args)
                 kernel_registry[kernel](
                     d_model=self.h,
                     d_state=self.n,
@@ -176,63 +176,37 @@ class S4ND(SequenceModule):
                 weight_norm=weight_norm,
             )
 
-        # To handle some operations with unspecified number of dims, we're going to define the
-        # einsum/einops contractions programmatically
-
-        # Outer product function for the convolution kernel taking arbitary number of dims
-        contract_str = (
-            ", ".join([f"... {chr(i+97)}" for i in range(len(self.l_max))])
-            + " -> ... "
-            + " ".join([f"{chr(i+97)}" for i in range(len(self.l_max))])
-        )
-        # self.nd_outer = oe.contract_expression(
-        #     contract_str,
-        #     *[(channels*self.trank, self.h, 2*l) for l in l_max]
-        # )
-
-        # Slice first half of each length dimension after the iFFT
-        # e.g. in 2D the forward pass wants to call:
-        #   y = rearrange(y, '... (f0 l1) (f1 l1) -> (f0 f1) ... (l0 l1)', f0=2, f1=2)
-        #   y = y[0]
-        # self.nd_slice = '... ' + ' '.join([f"(f{i} l{i})" for i in range(len(l_max))]) + ' ->
-        # (' + ' '.join([f"f{i}" for i in range(len(l_max))]) + ') ... (' + ' '.join([f"l{i}"
-        # for i in range(len(l_max))]) + ')'
-
-        # unflattened L dim by removing last '()'
-        # self.nd_slice = '... ' + ' '.join([f"(f{i} l{i})" for i in range(len(l_max))]) + ' ->
-        # (' + ' '.join([f"f{i}" for i in range(len(l_max))]) + ') ... ' + ' '.join([f"l{i}" for
-        # i in range(len(l_max))])
-        # self.nd_slice_args = { f"f{i}": 2 for i in range(len(l_max)) }
-
     def _reinit(self, dt_min=None, dt_max=None, normalize=False, **kwargs):
         """Sets time kernel to custom value"""
         assert len(self.l_max) == 3
         L = self.l_max[-3]
-        # init = init or 'fourier'
-        dt_min = dt_min or 2.0 / L
-        dt_max = dt_max or 2.0 / L
-        print(f"S4ND reinit args: {dt_min=} {dt_max=}", kwargs)
         kernel_args = {
             **self.kernel_args,
-            **{
-                "H": self.h,
-                "N": self.n,
-                "L": L,
-                # 'init': init,
-                "dt_min": dt_min,
-                "dt_max": dt_max,
-                # 'deterministic': True,
-                "channels": self._kernel_channels,
-                **kwargs,
-            },
+            "d_model": self.h,
+            "d_state": self.n,
+            "l_max": L,
+            "dt_min": 2.0 / L if dt_min is None else dt_min,
+            "dt_max": 2.0 / L if dt_max is None else dt_max,
+            "channels": self._kernel_channels,
+            "verbose": self.verbose,
+            **kwargs,
         }
-        time_kernel = SSKernel(**kernel_args)
+        # Use the same kernel implementation as the original time axis.
+        previous = self.kernel[0]
+        time_kernel = type(previous)(**kernel_args).to(self.D)
+        time_kernel.train(previous.training)
         if normalize:
+            if not hasattr(time_kernel, "inv_dt"):
+                raise ValueError("Time normalization requires an SSM kernel")
             with torch.no_grad():
-                time_kernel.kernel.C /= (
-                    0.5 * time_kernel.kernel.log_dt.exp()[:, None, None]
-                )
-        self.kernel[-3] = time_kernel
+                inv_dt = time_kernel.inv_dt
+                if getattr(time_kernel, "dt_fast", False):
+                    inv_dt = inv_dt.sinh()
+                dt = param_transform(inv_dt, time_kernel.dt_transform)
+                # Complex C uses a trailing dimension for its real and imaginary parts.
+                scale = dt.unsqueeze(-1) if time_kernel.C.ndim == 4 else dt
+                time_kernel.C.div_(0.5 * scale)
+        self.kernel[0] = time_kernel
 
     def forward(
         self, u, rate=1.0, state=None, **kwargs
@@ -290,16 +264,15 @@ class S4ND(SequenceModule):
 
         # Take outer products
 
-        if (
-            self.contract_version == 0
-        ):  # TODO set this automatically if l_max is provided
-            k_f = contract(
-                "... c h m, ... c h n -> ... c h m n", k_f[0], k_f[1]
-            )  # (H L1 L2) # 2D case of next line
-            # k_f = self.nd_outer(*k_f)
+        if self.contract_version == 0:
+            # The input has one kernel per axis, including time for 3D inputs.
+            product = k_f[0]
+            for axis in k_f[1:]:
+                product = contract("ch...,chl->ch...l", product, axis)
             # sum over tensor rank
             k_f = (
-                reduce(k_f, "(r c) h ... -> c h ...", "sum", r=self.trank) / self.trank
+                reduce(product, "(r c) h ... -> c h ...", "sum", r=self.trank)
+                / self.trank
             )  # reduce_mean not available for complex... # TODO does it matter if (r c) or (c r)?
             y_f = contract(
                 "bh...,ch...->bch...", u_f, k_f

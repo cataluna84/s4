@@ -42,18 +42,14 @@ class MultiheadAttention(SequenceModule):
         )
         return y, None
 
-    def step(self, x, state):
-        # TODO proper cached inference
-        # x: (B, D)
-        y, z = self.mha(
-            src,
-            src,
-            src,
-            attn_mask=attn_mask,
-            key_padding_mask=key_padding_mask,
-            need_weights=False,
-            **kwargs,
-        )
+    def step(self, x, state=None):
+        """Attend to the current token and the prefix stored in state."""
+        if not self.causal:
+            raise ValueError("Incremental attention requires causal=True")
+        query = x.unsqueeze(1)
+        prefix = query if state is None else torch.cat((state, query), dim=1)
+        y, _ = self.mha(query, prefix, prefix, need_weights=False)
+        return y.squeeze(1), prefix
 
 
 class VitAttention(SequenceModule):
