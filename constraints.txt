@@ -2,3 +2,5 @@ torch==2.6.0+cu126
 torchaudio==2.6.0+cu126
 torchvision==0.21.0+cu126
 # torchtext  # Now we have to compile it manually
+# The IMDB loader uses datasets with NumPy 1.26. PyArrow 26+ requires NumPy 2.
+pyarrow<26
