@@ -1,4 +1,7 @@
 -c constraints.txt
+--find-links https://download.pytorch.org/whl/cu126/torch/
+--find-links https://download.pytorch.org/whl/cu126/torchvision/
+--find-links https://download.pytorch.org/whl/cu126/torchaudio/
 
 numpy>=1.26.4,<1.27
 scipy>=1.13.1,<1.14
@@ -20,6 +23,7 @@ transformers>=4.48.2,<4.49  # For some schedulers
 
 # Model specific packges
 # pytorch-fast-transformers # for Performer
+# fastai  # Optional XResNet self-attention and 2D squeeze-and-excitation layers
 
 # Dataset specific packages
 datasets>=3.2.0,<3.3  # LRA

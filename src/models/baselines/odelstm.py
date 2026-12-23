@@ -1,10 +1,10 @@
 # Copyright 2021 The ODE-LSTM Authors. All Rights Reserved.
 """Adapted from ODE-LSTM https://github.com/mlech26l/ode-lstms/."""
 
+import pytorch_lightning as pl
 import torch
 import torch.nn as nn
 from torchdyn.models import NeuralDE
-import pytorch_lightning as pl
 from torchmetrics.functional import accuracy
 
 
@@ -30,7 +30,7 @@ class ODELSTMCell(nn.Module):
                 "fixed_heun": self.heun,
                 "fixed_rk4": self.rk4,
             }
-            if not solver_type in options.keys():
+            if solver_type not in options.keys():
                 raise ValueError("Unknown solver type '{:}'".format(solver_type))
             self.node = options[self.solver_type]
 
@@ -52,7 +52,7 @@ class ODELSTMCell(nn.Module):
 
     def solve_fixed(self, x, ts):
         ts = ts.view(-1, 1)
-        for i in range(3):  # 3 unfolds
+        for _i in range(3):  # 3 unfolds
             x = self.node(x, ts * (1.0 / 3))
         return x
 
@@ -106,7 +106,7 @@ class ODELSTM(nn.Module):
         last_output = torch.zeros((batch_size, self.d_output), device=device)
 
         if timespans is None:
-            timespans = x.new_ones(x.shape[:-1]+(1,)) / x.shape[1]
+            timespans = x.new_ones(x.shape[:-1] + (1,)) / x.shape[1]
 
         for t in range(seq_len):
             inputs = x[:, t]

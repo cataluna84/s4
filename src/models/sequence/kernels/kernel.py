@@ -1,12 +1,15 @@
 """Construct wide convolution kernels."""
 
-from typing import Optional, Mapping, Tuple, Union
-from collections import defaultdict
 import math
+from collections import defaultdict
+from typing import Mapping, Optional, Union
+
 import torch
 import torch.nn as nn
+from einops import rearrange
 
 import src.utils.train
+
 log = src.utils.train.get_logger(__name__)
 
 
@@ -47,16 +50,19 @@ class Kernel(nn.Module):
 
         d_model (H): Model dimension, or number of independent convolution kernels created.
         channels (C): Extra dimension in the returned output (see .forward()).
-            - One interpretation is that it expands the input dimension giving it C separate "heads" per feature.
+            - One interpretation is that it expands the input dimension giving it C separate
+                "heads" per feature.
               That is convolving by this kernel maps shape (B L D) -> (B L C D)
-            - This is also used to implement a particular form of bidirectionality in an efficient way.
+            - This is also used to implement a particular form of bidirectionality in an
+                efficient way.
             - In general for making a more powerful model, instead of increasing C
               it is recommended to set channels=1 and adjust H to control parameters instead.
         l_max (L): Maximum kernel length (optional). If unspecified, most Kernel instantiations
             will return kernels of arbitrary length as passed into .forward().
         lr: Optional dictionary specifying special hyperparameters for .register().
             Passing in a number (e.g. 0.001) sets attributes of SSM parameters (A, B, dt).
-            A custom optimizer hook is needed to configure the optimizer to set the learning rates appropriately for these parameters.
+            A custom optimizer hook is needed to configure the optimizer to set the learning
+            rates appropriately for these parameters.
         wd: Same as lr, but for weight decay.
         """
         super().__init__()
@@ -117,9 +123,11 @@ class Kernel(nn.Module):
             self.register_parameter(name, nn.Parameter(tensor))
 
             optim = {}
-            if lr is not None: optim["lr"] = lr
-            if wd is not None: optim["weight_decay"] = wd
-            setattr(getattr(self, name), "_optim", optim)
+            if lr is not None:
+                optim["lr"] = lr
+            if wd is not None:
+                optim["weight_decay"] = wd
+            getattr(self, name)._optim = optim
 
     def _setup_step(self, **kwargs):
         """Convert a model into a recurrent mode for autoregressive inference."""
@@ -135,7 +143,10 @@ class Kernel(nn.Module):
 
     @torch.no_grad()
     def forward_state(self, u, state):
-        """Forward the state through a sequence, i.e. computes the state after passing chunk through the kernel."""
+        """
+        Forward the state through a sequence, i.e. computes the state after passing chunk
+        through the kernel.
+        """
         raise NotImplementedError
 
     @property
@@ -151,6 +162,7 @@ class Kernel(nn.Module):
         """Same as d_state, only needed for niche codepaths involving recurrent state."""
         raise NotImplementedError
 
+
 class ConvKernel(Kernel):
     """Baseline implemented as a free convolution kernel."""
 
@@ -158,12 +170,13 @@ class ConvKernel(Kernel):
         super().__init__(**kwargs)
         assert self.L is not None
 
-        kernel = torch.randn(self.channels, self.H, self.L) / (self.H*self.L)**0.5
+        kernel = torch.randn(self.channels, self.H, self.L) / (self.H * self.L) ** 0.5
         # Register parameters
-        self.register("kernel", kernel, self.lr_dict['K'], self.wd_dict['K'])
+        self.register("kernel", kernel, self.lr_dict["K"], self.wd_dict["K"])
 
     def forward(self, state=None, rate=1.0, L=None):
         return self.kernel, None
+
 
 class EMAKernel(Kernel):
     """Translation of Mega's MultiHeadEMA.
@@ -206,9 +219,9 @@ class EMAKernel(Kernel):
         delta = torch.Tensor(self.H, 1 if dt_tie else N, 1)
         alpha = torch.Tensor(self.H, N, 1)
         beta = torch.Tensor(self.H, N, 1)
-        self.register("delta", delta, self.lr_dict['dt'], self.wd_dict['dt'])
-        self.register("alpha", alpha, self.lr_dict['dt'], self.wd_dict['dt'])
-        self.register("beta", beta, self.lr_dict['dt'], self.wd_dict['dt'])
+        self.register("delta", delta, self.lr_dict["dt"], self.wd_dict["dt"])
+        self.register("alpha", alpha, self.lr_dict["dt"], self.wd_dict["dt"])
+        self.register("beta", beta, self.lr_dict["dt"], self.wd_dict["dt"])
         self.gamma = nn.Parameter(torch.Tensor(H_C, N))
         # D skip connection handled by outside class
         # self.omega = nn.Parameter(torch.Tensor(H))
@@ -228,7 +241,7 @@ class EMAKernel(Kernel):
             nn.init.normal_(self.gamma, mean=0.0, std=1.0)
             # nn.init.normal_(self.omega, mean=0.0, std=1.0)
 
-    def coeffs(self): # Same as discretize
+    def coeffs(self):  # Same as discretize
         p = torch.sigmoid(self.delta)  # (H N 1)
         alpha = torch.sigmoid(self.alpha)
         q = 1.0 - p * alpha
@@ -240,11 +253,11 @@ class EMAKernel(Kernel):
         vander = torch.arange(L).to(p).view(1, 1, L) * torch.log(q)  # (H N L)
         kernel = (p * self.beta) * torch.exp(vander)
         if self.efficient_bidirectional:
-            C = rearrange(self.gamma * self.scale, '(c h) n -> c h n', c=self.channels)
-            kernel = torch.einsum('dnl,cdn->cdl', kernel, C)
+            C = rearrange(self.gamma * self.scale, "(c h) n -> c h n", c=self.channels)
+            kernel = torch.einsum("dnl,cdn->cdl", kernel, C)
         else:
-            kernel = torch.einsum('dnl,dn->dl', kernel, self.gamma * self.scale)
-            kernel = rearrange(kernel, '(c h) l -> c h l', c=self.channels)
+            kernel = torch.einsum("dnl,dn->dl", kernel, self.gamma * self.scale)
+            kernel = rearrange(kernel, "(c h) l -> c h l", c=self.channels)
 
         kernel = kernel[..., :L]
         return kernel, None

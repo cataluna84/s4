@@ -1,11 +1,11 @@
+import math
+from typing import Collection, Optional
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import math
 
-from typing import Optional, Collection
-
-##############################################################################################################################################
+########################################################################################
 # utility functions
 
 
@@ -14,17 +14,9 @@ def listify(p=None, q=None):
     "Make `p` listy and the same length as `q`."
     if p is None:
         p = []
-    elif isinstance(p, str):
-        p = [p]
     elif not isinstance(p, list):
         p = [p]
-    # Rank 0 tensors in PyTorch are Iterable but don't have a length.
-    else:
-        try:
-            a = len(p)
-        except:
-            p = [p]
-    n = q if type(q) == int else len(p) if q is None else len(q)
+    n = q if type(q) is int else len(p) if q is None else len(q)
     if len(p) == 1:
         p = p * n
     assert len(p) == n, f"List len mismatch ({len(p)} vs {n})"
@@ -179,7 +171,8 @@ def create_head1d(
     act="relu",
     concat_pooling=True,
 ):
-    "Model head that takes `nf` features, runs through `lin_ftrs`, and about `nc` classes; added bn and act here"
+    """Model head that takes `nf` features, runs through `lin_ftrs`, and about `nc`
+    classes; added bn and act here"""
     lin_ftrs = (
         [2 * nf if concat_pooling else nf, nc]
         if lin_ftrs is None
@@ -199,7 +192,7 @@ def create_head1d(
     return nn.Sequential(*layers)
 
 
-##############################################################################################################################################
+########################################################################################
 # basic convolutional architecture
 
 
@@ -208,7 +201,7 @@ class basic_conv1d(nn.Sequential):
 
     def __init__(
         self,
-        filters=[128, 128, 128, 128],
+        filters=(128, 128, 128, 128),
         kernel_size=3,
         stride=2,
         dilation=1,
@@ -277,7 +270,8 @@ class basic_conv1d(nn.Sequential):
         # head
         # layers.append(nn.AdaptiveAvgPool1d(1))
         # layers.append(nn.Linear(filters[-1],num_classes))
-        # head #inplace=True leads to a runtime error see ReLU+ dropout https://discuss.pytorch.org/t/relu-dropout-inplace/13467/5
+        # head #inplace=True leads to a runtime error see ReLU+ dropout
+        # https://discuss.pytorch.org/t/relu-dropout-inplace/13467/5
         self.headless = headless
         if headless is True:
             head = nn.Sequential(nn.AdaptiveAvgPool1d(1), Flatten())

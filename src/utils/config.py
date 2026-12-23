@@ -1,9 +1,11 @@
 """Utilities for dealing with collection objects (lists, dicts) and configs."""
 
-from typing import Sequence, Mapping, Optional, Callable
 import functools
+from typing import Callable, Mapping, Sequence
+
 import hydra
-from omegaconf import ListConfig, DictConfig
+from omegaconf import DictConfig, ListConfig
+
 
 # TODO this is usually used in a pattern where it's turned into a list, so can just do that here
 def is_list(x):
@@ -20,7 +22,7 @@ def to_dict(x, recursive=True):
     lists get converted to {0: x[0], 1: x[1], ...}
     """
     if is_list(x):
-        x = {i: v for i, v in enumerate(x)}
+        x = dict(enumerate(x))
     if is_dict(x):
         if recursive:
             return {k: to_dict(v, recursive=recursive) for k, v in x.items()}
@@ -59,8 +61,10 @@ def extract_attrs_from_obj(obj, *attrs):
 def instantiate(registry, config, *args, partial=False, wrap=None, **kwargs):
     """Instantiate a class or Callable. Wraps hydra.utils.instantiate.
 
-    registry: Dictionary mapping names to functions or target paths (e.g. {'model': 'models.SequenceModel'})
-    config: Dictionary with a '_name_' key indicating which element of the registry to grab, and kwargs to be passed into the target constructor
+    registry: Dictionary mapping names to functions or target paths (e.g. {'model':
+        'models.SequenceModel'})
+    config: Dictionary with a '_name_' key indicating which element of the registry to grab, and
+        kwargs to be passed into the target constructor
     wrap: wrap the target class (e.g. ema optimizer or tasks.wrap)
     *args, **kwargs: additional arguments to override the config to pass into the target constructor
     """
