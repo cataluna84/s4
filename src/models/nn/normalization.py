@@ -79,7 +79,8 @@ class TransposedLN(nn.Module):
     """LayerNorm module over second dimension.
 
     Assumes shape (B, D, L), where L can be 1 or more axis.
-    This is slow and a dedicated CUDA/Triton implementation shuld provide substantial end-to-end speedup.
+    This is slow and a dedicated CUDA/Triton implementation shuld provide substantial end-to-end
+    speedup.
     """
 
     def __init__(self, d, scalar=True):

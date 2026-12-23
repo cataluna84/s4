@@ -241,7 +241,8 @@ class EegDataset(SequenceDataset):
 
         self.dataset_test["examples"] = mk.LambdaColumn(self.dataset_test, lambda_fnc)
         print(
-            f"Train:{len(self.dataset_train)} Validation:{len(self.dataset_val)} Test:{len(self.dataset_test)}"
+            f"Train:{len(self.dataset_train)} Validation:{len(self.dataset_val)} "
+            f"Test:{len(self.dataset_test)}"
         )
 
         if self.streaming_eval:
@@ -494,7 +495,8 @@ class PTBXL(SequenceDataset):
         )
 
         print(
-            f"Train:{len(X_train)} Validation:{len(X_val)} Test:{len(X_test)} Num_classes:{self.d_output}"
+            f"Train:{len(X_train)} Validation:{len(X_val)} Test:{len(X_test)} "
+            f"Num_classes:{self.d_output}"
         )
 
         self.collate_fn = None
@@ -514,7 +516,7 @@ class IMU(SequenceDataset):
     @property
     def init_defaults(self):
         return {
-            #'target': 'RR', # 'RR' | 'HR' | 'SpO2'
+            # 'target': 'RR', # 'RR' | 'HR' | 'SpO2'
             "prediction": False,
             "reshuffle": True,
         }

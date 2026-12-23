@@ -22,7 +22,8 @@ class Conv2d(SequenceModule):
         **kwargs,
     ):
         # kwargs passed into Conv2d interface:
-        # torch.nn.Conv2d(in_channels, out_channels, kernel_size, stride=1, padding=0, dilation=1, groups=1, bias=True, padding_mode='zeros', device=None, dtype=None)
+        # torch.nn.Conv2d(in_channels, out_channels, kernel_size, stride=1, padding=0,
+        # dilation=1, groups=1, bias=True, padding_mode='zeros', device=None, dtype=None)
         super().__init__()
 
         valid_kwargs = [

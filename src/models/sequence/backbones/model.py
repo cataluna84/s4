@@ -1,6 +1,7 @@
 """Isotropic deep sequence model backbone, in the style of ResNets / Transformers.
 
-The SequenceModel class implements a generic (batch, length, d_input) -> (batch, length, d_output) transformation.
+The SequenceModel class implements a generic (batch, length, d_input) -> (batch, length,
+d_output) transformation.
 """
 
 from functools import partial
@@ -156,8 +157,10 @@ class SequenceModel(SequenceModule):
 
     @property
     def state_to_tensor(self):
-        # Slightly hacky way to implement this in a curried manner (so that the function can be extracted from an instance)
-        # Somewhat more sound may be to turn this into a @staticmethod and grab subclasses using hydra.utils.get_class
+        # Slightly hacky way to implement this in a curried manner (so that the function can be
+        # extracted from an instance)
+        # Somewhat more sound may be to turn this into a @staticmethod and grab subclasses using
+        # hydra.utils.get_class
         def fn(state):
             x = [
                 _layer.state_to_tensor(_state)

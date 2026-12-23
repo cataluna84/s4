@@ -1,6 +1,7 @@
 """Implementation of CIFAR augmentations. Not currently used.
 
-Borrowed from https://github.com/hysts/pytorch_image_classification/tree/9ff4248905850c68aa9c09c17914307eb81769e7/pytorch_image_classification/transforms
+Borrowed from
+https://github.com/hysts/pytorch_image_classification/tree/9ff4248905850c68aa9c09c17914307eb81769e7/pytorch_image_classification/transforms
 """
 
 import numpy as np
@@ -65,7 +66,7 @@ class Cutout(object):
 #
 # class Cutout:
 #     def __init__(self, p=1.0, mask_size=16, cutout_inside=False, mask_color=0):
-#         # https://github.com/hysts/pytorch_image_classification/blob/9ff4248905850c68aa9c09c17914307eb81769e7/configs/augmentations/cifar/cutout.yaml
+# https://github.com/hysts/pytorch_image_classification/blob/9ff4248905850c68aa9c09c17914307eb81769e7/configs/augmentations/cifar/cutout.yaml
 #         self.p = p
 #         self.mask_size = mask_size
 #         self.cutout_inside = cutout_inside

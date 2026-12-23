@@ -228,21 +228,31 @@ class Sashimi(nn.Module):
         Args:
             d_model: dimension of the model. We generally use 64 for all our experiments.
             n_layers: number of (Residual (S4) --> Residual (FF)) blocks at each pooling level.
-                We use 8 layers for our experiments, although we found that increasing layers even further generally
+                We use 8 layers for our experiments, although we found that increasing layers
+                even further generally
                 improves performance at the expense of training / inference speed.
             pool: pooling factor at each level. Pooling shrinks the sequence length at lower levels.
-                We experimented with a pooling factor of 4 with 1 to 4 tiers of pooling and found 2 tiers to be best.
-                It's possible that a different combination of pooling factors and number of tiers may perform better.
-            expand: expansion factor when pooling. Features are expanded (i.e. the model becomes wider) at lower levels of the architecture.
+                We experimented with a pooling factor of 4 with 1 to 4 tiers of pooling and
+                found 2 tiers to be best.
+                It's possible that a different combination of pooling factors and number of
+                tiers may perform better.
+            expand: expansion factor when pooling. Features are expanded (i.e. the model becomes
+                wider) at lower levels of the architecture.
                 We generally found 2 to perform best (among 2, 4).
-            ff: expansion factor for the FF inverted bottleneck. We generally found 2 to perform best (among 2, 4).
-            bidirectional: use bidirectional S4 layers. Bidirectional layers are suitable for use with non-causal models
+            ff: expansion factor for the FF inverted bottleneck. We generally found 2 to perform
+                best (among 2, 4).
+            bidirectional: use bidirectional S4 layers. Bidirectional layers are suitable for
+                use with non-causal models
                 such as diffusion models like DiffWave.
-            unet: use a unet-like architecture, adding (Residual (S4) --> Residual (FF)) layers before downpooling.
-                All else fixed, this slows down inference (and slightly slows training), but generally improves performance.
-                We use this variant when dropping in SaShiMi into diffusion models, and this should generally be preferred
+            unet: use a unet-like architecture, adding (Residual (S4) --> Residual (FF)) layers
+                before downpooling.
+                All else fixed, this slows down inference (and slightly slows training), but
+                generally improves performance.
+                We use this variant when dropping in SaShiMi into diffusion models, and this
+                should generally be preferred
                 for non-autoregressive models.
-            dropout: dropout rate. Default to 0.0, since we haven't found settings where SaShiMi overfits.
+            dropout: dropout rate. Default to 0.0, since we haven't found settings where SaShiMi
+                overfits.
         """
         super().__init__()
         self.d_model = H = d_model
@@ -439,8 +449,10 @@ class Sashimi(nn.Module):
             mode: S4 recurrence mode. Using `diagonal` can speed up generation by 10-20%.
                 `linear` should be faster theoretically but is slow in practice since it
                 dispatches more operations (could benefit from fused operations).
-                Note that `diagonal` could potentially be unstable if the diagonalization is numerically unstable
-                (although we haven't encountered this case in practice), while `dense` should always be stable.
+                Note that `diagonal` could potentially be unstable if the diagonalization is
+                numerically unstable
+                (although we haven't encountered this case in practice), while `dense` should
+                always be stable.
         """
         assert mode in ["dense", "diagonal", "linear"]
         for module in self.modules():

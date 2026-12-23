@@ -23,7 +23,8 @@ __all__ = ["CifarResNeXt"]
 
 class ResNeXtBottleneck(nn.Module):
     """
-    RexNeXt bottleneck type C (https://github.com/facebookresearch/ResNeXt/blob/master/models/resnext.lua)
+    RexNeXt bottleneck type C
+    (https://github.com/facebookresearch/ResNeXt/blob/master/models/resnext.lua)
     """
 
     def __init__(
@@ -150,7 +151,8 @@ class CifarResNeXt(nn.Module):
             name: string name of the current block.
             in_channels: number of input channels
             out_channels: number of output channels
-            pool_stride: factor to reduce the spatial dimensionality in the first bottleneck of the block.
+            pool_stride: factor to reduce the spatial dimensionality in the first bottleneck of
+                the block.
 
         Returns: a Module consisting of n sequential bottlenecks.
 

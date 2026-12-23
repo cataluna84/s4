@@ -110,7 +110,8 @@ class Experiment:
         batches = self.construct_batches(batch_size)
 
         # 1. Create a subdirectory for each batch
-        # 2. For each method, copy the waveforms into the subdirectory after renaming them using self.uids
+        # 2. For each method, copy the waveforms into the subdirectory after renaming them using
+        # self.uids
         # 3. Create a list of URLs for each batch
         urls_by_batch = {}
         for i, batch in enumerate(batches):

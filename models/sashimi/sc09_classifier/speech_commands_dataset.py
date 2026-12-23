@@ -49,7 +49,10 @@ class SpeechCommandsDataset(Dataset):
         return data
 
     def make_weights_for_balanced_classes(self):
-        """adopted from https://discuss.pytorch.org/t/balanced-sampling-between-classes-with-torchvision-dataloader/2703/3"""
+        """
+        adopted from
+        https://discuss.pytorch.org/t/balanced-sampling-between-classes-with-torchvision-dataloader/2703/3
+        """
 
         nclasses = len(self.classes)
         count = np.zeros(nclasses)

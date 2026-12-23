@@ -1,8 +1,10 @@
 """Speech Commands dataset.
 
-Adapted from https://github.com/dwromero/ckconv/blob/dc84dceb490cab2f2ddf609c380083367af21890/datasets/speech_commands.py
+Adapted from
+https://github.com/dwromero/ckconv/blob/dc84dceb490cab2f2ddf609c380083367af21890/datasets/speech_commands.py
 which is
-adapted from https://github.com/patrick-kidger/NeuralCDE/blob/758d3a7134e3a691013e5cc6b7f68f277e9e6b69/experiments/datasets/speech_commands.py
+adapted from
+https://github.com/patrick-kidger/NeuralCDE/blob/758d3a7134e3a691013e5cc6b7f68f277e9e6b69/experiments/datasets/speech_commands.py
 """
 
 import os
@@ -477,9 +479,11 @@ class _SpeechCommands(torch.utils.data.TensorDataset):
             )
             # train_X, val_X, test_X = train_X[..., :-1], val_X[..., :-1], test_X[..., :-1]
             # # Prepend zero to train_X, val_X, test_X
-            # train_X = torch.cat([torch.zeros(train_X.shape[0], 1, train_X.shape[2]), train_X], dim=1)
+            # train_X = torch.cat([torch.zeros(train_X.shape[0], 1, train_X.shape[2]), train_X],
+            # dim=1)
 
-            # train_X, val_X, test_X = torch.roll(train_X, 1, 2), torch.roll(val_X, 1, 2), torch.roll(test_X, 1, 2)
+            # train_X, val_X, test_X = torch.roll(train_X, 1, 2), torch.roll(val_X, 1, 2),
+            # torch.roll(test_X, 1, 2)
             if not self.discrete_input:
                 train_X, val_X, test_X = (
                     torch.roll(mu_law_decode(train_y), 1, 2),

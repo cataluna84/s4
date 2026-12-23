@@ -22,7 +22,8 @@ from scipy import linalg as la
 from scipy import signal
 from scipy import special as ss
 
-import src.models.functional.unroll as unroll  # Not necessary, can comment out and set fast=False in HiPPO modules
+# Not necessary, can comment out and set fast=False in HiPPO modules
+import src.models.functional.unroll as unroll
 
 sns.set(
     rc={
@@ -289,7 +290,7 @@ class HiPPO(nn.Module):
         return y.squeeze(-1).flip(-1)
 
 
-### Synthetic data generation
+# Synthetic data generation
 
 
 def whitesignal(period, dt, freq, rms=0.5, batch_shape=()):
@@ -455,7 +456,7 @@ def animate_hippo(
             [], [], size=size, color="blue", label="State $x(t)$"
         )  # For the legend
 
-    ### Y AXIS LIMITS
+    # Y AXIS LIMITS
     if plot_measure:
         min_y = measure_offset
     else:

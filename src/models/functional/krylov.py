@@ -63,7 +63,8 @@ def krylov(L, A, b, c=None, return_power=False):
 
     If return_power=True, return A^{L-1} as well
     """
-    # TODO There is an edge case if L=1 where output doesn't get broadcasted, which might be an issue if caller is expecting broadcasting semantics... can deal with it if it arises
+    # TODO There is an edge case if L=1 where output doesn't get broadcasted, which might be an
+    # issue if caller is expecting broadcasting semantics... can deal with it if it arises
 
     x = b.unsqueeze(-1)  # (..., N, 1)
     A_ = A
@@ -138,7 +139,8 @@ def power(L, A, v=None):
     # powers[-1] := A^l
     # l := largest po2 at most L
 
-    # Note that an alternative divide and conquer to compute the reduction is possible and can be embedded into the above loop without caching intermediate powers of A
+    # Note that an alternative divide and conquer to compute the reduction is possible and can
+    # be embedded into the above loop without caching intermediate powers of A
     # We do this reverse divide-and-conquer for efficiency reasons:
     # 1) it involves fewer padding steps for non-po2 L
     # 2) it involves more contiguous arrays

@@ -1,6 +1,7 @@
 """End-to-end classification Transformer adapted from PyTorch examples.
 
-The isotropic model backbone should subsume this architecture. See config configs/model/transformer.yaml
+The isotropic model backbone should subsume this architecture. See config
+configs/model/transformer.yaml
 """
 
 import copy
@@ -95,7 +96,8 @@ class Transformer(Module):
         num_decoder_layers: the number of sub-decoder-layers in the decoder (default=6).
         dim_feedforward: the dimension of the feedforward network model (default=2048).
         dropout: the dropout value (default=0.1).
-        activation: the activation function of encoder/decoder intermediate layer, relu or gelu (default=relu).
+        activation: the activation function of encoder/decoder intermediate layer, relu or gelu
+            (default=relu).
         custom_encoder: custom encoder (default=None).
         custom_decoder: custom decoder (default=None).
     Examples::
@@ -180,13 +182,17 @@ class Transformer(Module):
             - memory_key_padding_mask: :math:`(N, S)`.
             Note: [src/tgt/memory]_mask ensures that position i is allowed to attend the unmasked
             positions. If a ByteTensor is provided, the non-zero positions are not allowed to attend
-            while the zero positions will be unchanged. If a BoolTensor is provided, positions with ``True``
+            while the zero positions will be unchanged. If a BoolTensor is provided, positions
+            with ``True``
             are not allowed to attend while ``False`` values will be unchanged. If a FloatTensor
             is provided, it will be added to the attention weight.
-            [src/tgt/memory]_key_padding_mask provides specified elements in the key to be ignored by
-            the attention. If a ByteTensor is provided, the non-zero positions will be ignored while the zero
+            [src/tgt/memory]_key_padding_mask provides specified elements in the key to be
+            ignored by
+            the attention. If a ByteTensor is provided, the non-zero positions will be ignored
+            while the zero
             positions will be unchanged. If a BoolTensor is provided, the positions with the
-            value of ``True`` will be ignored while the position with the value of ``False`` will be unchanged.
+            value of ``True`` will be ignored while the position with the value of ``False``
+            will be unchanged.
             - output: :math:`(T, N, E)`.
             Note: Due to the multi-head attention architecture in the transformer model,
             the output sequence length of a transformer is same as the input sequence
@@ -219,7 +225,8 @@ class Transformer(Module):
         return output
 
     def generate_square_subsequent_mask(self, sz: int) -> Tensor:
-        r"""Generate a square mask for the sequence. The masked positions are filled with float('-inf').
+        r"""Generate a square mask for the sequence. The masked positions are filled with
+        float('-inf').
         Unmasked positions are filled with float(0.0).
         """
         mask = (torch.triu(torch.ones(sz, sz)) == 1).transpose(0, 1)
@@ -591,7 +598,9 @@ def sparsify(target, params_reduction):
     )
     target_sparse[~mask] = float(
         "-inf"
-    )  # To zero out these values, we set their logit to be -inf, so that after softmax they are zero
+        # To zero out these values, we set their logit to be -inf, so that after softmax they are
+        # zero
+    )
     return target_sparse, mask.bool()
 
 
@@ -601,7 +610,8 @@ def low_rank(target, sparsity):
     try:
         u, s, v = torch.svd(target_lr)
         topk = int(round(seq_l * (1 - sparsity)))
-        # assert torch.dist(target_lr, torch.matmul(torch.matmul(u, torch.diag_embed(s)), v.transpose(-2, -1)))<1e-2
+        # assert torch.dist(target_lr, torch.matmul(torch.matmul(u, torch.diag_embed(s)),
+        # v.transpose(-2, -1)))<1e-2
         s[:, topk:] = 0
         target_lr = torch.matmul(
             torch.matmul(u, torch.diag_embed(s)), v.transpose(-2, -1)
@@ -772,7 +782,8 @@ class MultiheadAttentionContainer(torch.nn.Module):
         r"""A multi-head attention container
         Args:
             nhead: the number of heads in the multiheadattention model
-            in_proj_container: A container of multi-head in-projection linear layers (a.k.a nn.Linear).
+            in_proj_container: A container of multi-head in-projection linear layers (a.k.a
+                nn.Linear).
             attention_layer: The attention layer.
             out_proj: The multi-head out-projection layer (a.k.a nn.Linear).
         Examples::
@@ -812,18 +823,21 @@ class MultiheadAttentionContainer(torch.nn.Module):
         Args:
             query, key, value (Tensor): map a query and a set of key-value pairs to an output.
                 See "Attention Is All You Need" for more details.
-            attn_mask, bias_k and bias_v (Tensor, optional): keyword arguments passed to the attention layer.
+            attn_mask, bias_k and bias_v (Tensor, optional): keyword arguments passed to the
+            attention layer.
                 See the definitions in the attention.
         Shape:
             - Inputs:
             - query: :math:`(L, N, E)`
             - key: :math:`(S, N, E)`
             - value: :math:`(S, N, E)`
-            - attn_mask, bias_k and bias_v: same with the shape of the corresponding args in attention layer.
+            - attn_mask, bias_k and bias_v: same with the shape of the corresponding args in
+                attention layer.
             - Outputs:
             - attn_output: :math:`(L, N, E)`
             - attn_output_weights: :math:`(N * H, L, S)`
-            where where L is the target length, S is the sequence length, H is the number of attention heads,
+            where where L is the target length, S is the sequence length, H is the number of
+            attention heads,
                 N is the batch size, and E is the embedding dimension.
         """
         tgt_len, src_len, bsz, embed_dim = (

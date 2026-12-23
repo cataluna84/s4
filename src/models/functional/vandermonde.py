@@ -1,4 +1,6 @@
-"""pykeops implementations of the Vandermonde matrix multiplication kernel used in the S4D kernel."""
+"""
+pykeops implementations of the Vandermonde matrix multiplication kernel used in the S4D kernel.
+"""
 
 import torch
 from einops import rearrange, repeat
@@ -35,7 +37,7 @@ def vandermonde_naive(v, x, L, conj=True):
     """
     v: (..., N)
     x: (..., N)
-    returns: (..., L) \sum v x^l
+    returns: (..., L) \\sum v x^l
     """
     if conj:
         x = _conj(x)
@@ -51,7 +53,7 @@ def log_vandermonde_naive(v, x, L, conj=True):
     """
     v: (..., N)
     x: (..., N)
-    returns: (..., L) \sum v x^l
+    returns: (..., L) \\sum v x^l
     """
     vandermonde_matrix = torch.exp(x.unsqueeze(-1) * torch.arange(L).to(x))  # (... N L)
     vandermonde_prod = contract(

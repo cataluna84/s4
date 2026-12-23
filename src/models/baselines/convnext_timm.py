@@ -4,7 +4,8 @@
 """ConvNext TIMM version with S4ND integration.
 
 Paper: `A ConvNet for the 2020s` - https://arxiv.org/pdf/2201.03545.pdf
-Original code and weights from https://github.com/facebookresearch/ConvNeXt, original copyright below
+Original code and weights from https://github.com/facebookresearch/ConvNeXt, original copyright
+below
 Modifications and additions for timm hacked together by / Copyright 2022, Ross Wightman
 """
 
@@ -73,7 +74,10 @@ default_cfgs = dict(
     ),
     convnext_nano_hnf=_cfg(url=""),
     convnext_tiny_hnf=_cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rsb-weights/convnext_tiny_hnf_a2h-ab7e9df2.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rsb-weights/convnext_tiny_hnf_a2h-ab7e9df2.pth"
+        ),
         crop_pct=0.95,
     ),
     convnext_tiny_in22ft1k=_cfg(
@@ -347,10 +351,14 @@ class ConvNeXtBlock(nn.Module):
     # previous convnext notes:
     There are two equivalent implementations:
       (1) DwConv -> LayerNorm (channels_first) -> 1x1 Conv -> GELU -> 1x1 Conv; all in (N, C, H, W)
-      (2) DwConv -> Permute to (N, H, W, C); LayerNorm (channels_last) -> Linear -> GELU -> Linear; Permute back
-    Unlike the official impl, this one allows choice of 1 or 2, 1x1 conv can be faster with appropriate
-    choice of LayerNorm impl, however as model size increases the tradeoffs appear to change and nn.Linear
-    is a better choice. This was observed with PyTorch 1.10 on 3090 GPU, it could change over time & w/ different HW.
+      (2) DwConv -> Permute to (N, H, W, C); LayerNorm (channels_last) -> Linear -> GELU ->
+      Linear; Permute back
+    Unlike the official impl, this one allows choice of 1 or 2, 1x1 conv can be faster with
+    appropriate
+    choice of LayerNorm impl, however as model size increases the tradeoffs appear to change and
+    nn.Linear
+    is a better choice. This was observed with PyTorch 1.10 on 3090 GPU, it could change over
+    time & w/ different HW.
 
     # two options for convs are:
         - conv2d, depthwise (original)
@@ -432,7 +440,8 @@ class Stem(nn.Module):
 
         self.stem_type = stem_type
 
-        # NOTE: this stem is a minimal form of ViT PatchEmbed, as used in SwinTransformer w/ patch_size = 4
+        # NOTE: this stem is a minimal form of ViT PatchEmbed, as used in SwinTransformer w/
+        # patch_size = 4
         self.pre_stem = None
         self.post_stem = None
         if stem_type == "patch":
@@ -655,7 +664,8 @@ class ConvNeXtStage(nn.Module):
             x = self.downsample(x, resolution)
             for block in self.blocks:
                 x = block(x, resolution)
-        # not downsampling we just don't create a downsample layer, since before Identity can't accept pass through args
+        # not downsampling we just don't create a downsample layer, since before Identity can't
+        # accept pass through args
         else:
             for block in self.blocks:
                 x = block(x, resolution)
@@ -715,9 +725,10 @@ class ConvNeXt(nn.Module):
                 norm_layer = partial(LayerNorm2d, eps=1e-6)
             cl_norm_layer = norm_layer if conv_mlp else partial(nn.LayerNorm, eps=1e-6)
         else:
-            assert (
-                conv_mlp
-            ), "If a norm_layer is specified, conv MLP must be used so all norm expect rank-4, channels-first input"
+            assert conv_mlp, (
+                "If a norm_layer is specified, conv MLP must be used so all norm "
+                "expect rank-4, channels-first input"
+            )
             cl_norm_layer = norm_layer
 
         self.num_classes = num_classes
@@ -770,7 +781,8 @@ class ConvNeXt(nn.Module):
                 1 if i == 0 and stem_stride == 4 else 2
             )  # stride 1 is no downsample (because already ds in stem)
 
-            # print("stage {}, before downsampled img size {}, stride {}".format(i, curr_img_size, stride))
+            # print("stage {}, before downsampled img size {}, stride {}".format(i,
+            # curr_img_size, stride))
 
             out_chs = dims[i]
             self.stages.append(
@@ -799,7 +811,8 @@ class ConvNeXt(nn.Module):
             self._img_sizes.append(curr_img_size)
 
             # # NOTE feature_info use currently assumes stage 0 == stride 1, rest are stride 2
-            # self.feature_info += [dict(num_chs=prev_chs, reduction=curr_stride, module=f'stages.{i}')]
+            # self.feature_info += [dict(num_chs=prev_chs, reduction=curr_stride,
+            # module=f'stages.{i}')]
         # self.stages = nn.Sequential(*stages)
 
         self.num_features = prev_chs
@@ -942,14 +955,16 @@ def _create_convnext(variant, pretrained=False, **kwargs):
 
 # @register_model
 # def convnext_nano_hnf(pretrained=False, **kwargs):
-#     model_args = dict(depths=(2, 2, 8, 2), dims=(80, 160, 320, 640), head_norm_first=True, conv_mlp=True, **kwargs)
+# model_args = dict(depths=(2, 2, 8, 2), dims=(80, 160, 320, 640), head_norm_first=True,
+# conv_mlp=True, **kwargs)
 #     model = _create_convnext('convnext_nano_hnf', pretrained=pretrained, **model_args)
 #     return model
 
 
 # @register_model
 # def convnext_tiny_hnf(pretrained=False, **kwargs):
-#     model_args = dict(depths=(3, 3, 9, 3), dims=(96, 192, 384, 768), head_norm_first=True, conv_mlp=True, **kwargs)
+# model_args = dict(depths=(3, 3, 9, 3), dims=(96, 192, 384, 768), head_norm_first=True,
+# conv_mlp=True, **kwargs)
 #     model = _create_convnext('convnext_tiny_hnf', pretrained=pretrained, **model_args)
 #     return model
 
@@ -957,7 +972,8 @@ def _create_convnext(variant, pretrained=False, **kwargs):
 # @register_model
 # def convnext_tiny_hnfd(pretrained=False, **kwargs):
 #     model_args = dict(
-#         depths=(3, 3, 9, 3), dims=(96, 192, 384, 768), head_norm_first=True, conv_mlp=True, stem_type='dual', **kwargs)
+# depths=(3, 3, 9, 3), dims=(96, 192, 384, 768), head_norm_first=True, conv_mlp=True,
+# stem_type='dual', **kwargs)
 #     model = _create_convnext('convnext_tiny_hnf', pretrained=pretrained, **model_args)
 #     return model
 
@@ -1164,10 +1180,14 @@ class ConvNeXtBlock3D(nn.Module):
     # previous convnext notes:
     There are two equivalent implementations:
       (1) DwConv -> LayerNorm (channels_first) -> 1x1 Conv -> GELU -> 1x1 Conv; all in (N, C, H, W)
-      (2) DwConv -> Permute to (N, H, W, C); LayerNorm (channels_last) -> Linear -> GELU -> Linear; Permute back
-    Unlike the official impl, this one allows choice of 1 or 2, 1x1 conv can be faster with appropriate
-    choice of LayerNorm impl, however as model size increases the tradeoffs appear to change and nn.Linear
-    is a better choice. This was observed with PyTorch 1.10 on 3090 GPU, it could change over time & w/ different HW.
+      (2) DwConv -> Permute to (N, H, W, C); LayerNorm (channels_last) -> Linear -> GELU ->
+      Linear; Permute back
+    Unlike the official impl, this one allows choice of 1 or 2, 1x1 conv can be faster with
+    appropriate
+    choice of LayerNorm impl, however as model size increases the tradeoffs appear to change and
+    nn.Linear
+    is a better choice. This was observed with PyTorch 1.10 on 3090 GPU, it could change over
+    time & w/ different HW.
 
     # two options for convs are:
         - conv2d, depthwise (original)
@@ -1197,7 +1217,8 @@ class ConvNeXtBlock3D(nn.Module):
 
         assert norm_layer is not None
         # if not norm_layer:
-        #     norm_layer = partial(LayerNorm2d, eps=1e-6) if conv_mlp else partial(nn.LayerNorm, eps=1e-6)
+        # norm_layer = partial(LayerNorm2d, eps=1e-6) if conv_mlp else partial(nn.LayerNorm,
+        # eps=1e-6)
         mlp_layer = ConvMlp if conv_mlp else Mlp
         self.use_conv_mlp = conv_mlp
 
@@ -1205,7 +1226,8 @@ class ConvNeXtBlock3D(nn.Module):
         if layer is None:
             tempor_padding = block_tempor_kernel // 2  # or 2
 
-            # self.conv_dw = nn.Conv2d(dim, dim, kernel_size=7, padding=3, groups=dim)  # depthwise conv
+            # self.conv_dw = nn.Conv2d(dim, dim, kernel_size=7, padding=3, groups=dim)  #
+            # depthwise conv
             self.conv_dw = Conv3dWrapper(
                 dim,
                 dim,
@@ -1377,7 +1399,8 @@ class Stem3d(nn.Module):
 
         self.stem_type = stem_type
 
-        # NOTE: this stem is a minimal form of ViT PatchEmbed, as used in SwinTransformer w/ patch_size = 4
+        # NOTE: this stem is a minimal form of ViT PatchEmbed, as used in SwinTransformer w/
+        # patch_size = 4
         if stem_type == "patch":
             print("stem type: ", "patch")
             kernel_3d = [tempor_patch_size, spatial_patch_size, spatial_patch_size]
@@ -1480,9 +1503,10 @@ class ConvNeXt3D(nn.Module):
                 norm_layer = partial(LayerNorm3d, eps=1e-6)
             cl_norm_layer = norm_layer if conv_mlp else partial(nn.LayerNorm, eps=1e-6)
         else:
-            assert (
-                conv_mlp
-            ), "If a norm_layer is specified, conv MLP must be used so all norm expect rank-4, channels-first input"
+            assert conv_mlp, (
+                "If a norm_layer is specified, conv MLP must be used so all norm "
+                "expect rank-4, channels-first input"
+            )
             cl_norm_layer = norm_layer
 
         self.num_classes = num_classes
@@ -1542,7 +1566,8 @@ class ConvNeXt3D(nn.Module):
                 else [tempor_stride, 2, 2]
             )  # stride 1 is no downsample (because already ds in stem)
 
-            # print("stage {}, before downsampled img size {}, stride {}".format(i, curr_img_size, stride))
+            # print("stage {}, before downsampled img size {}, stride {}".format(i,
+            # curr_img_size, stride))
             out_chs = dims[i]
             stages.append(
                 ConvNeXtStage3D(
@@ -1574,7 +1599,8 @@ class ConvNeXt3D(nn.Module):
             ]
 
             # # NOTE feature_info use currently assumes stage 0 == stride 1, rest are stride 2
-            # self.feature_info += [dict(num_chs=prev_chs, reduction=curr_stride, module=f'stages.{i}')]
+            # self.feature_info += [dict(num_chs=prev_chs, reduction=curr_stride,
+            # module=f'stages.{i}')]
         self.stages = nn.Sequential(*stages)
 
         self.num_features = prev_chs
@@ -1687,7 +1713,8 @@ def convnext_timm_tiny_2d_to_3d(model, state_dict, ignore_head=True, normalize=T
         ignore_head: bool, whether to inflate weights in the head (or keep scratch weights).
             If number of classes changes (eg, imagenet to hmdb51), then you need to use this.
         normalize: bool, if set to True (default), it inflates with a factor of 1, and if
-             set to False it inflates with a factor of 1/T where T is the temporal length for that kernel
+             set to False it inflates with a factor of 1/T where T is the temporal length for
+             that kernel
 
     return:
         state_dict: dict, update with inflated weights
@@ -1744,7 +1771,8 @@ def convnext_timm_tiny_2d_to_3d(model, state_dict, ignore_head=True, normalize=T
                 t=temporal_dim,
             )
             # loaded_params = temporal_kernel_factor * loaded_params.unsqueeze(index)  # unsqueeze
-            # used_params = torch.cat(temporal_dim * [loaded_params], axis=index)  # stack at this dim
+            # used_params = torch.cat(temporal_dim * [loaded_params], axis=index)  # stack at
+            # this dim
         else:
             # print('key: shape MATCH', key)  # loading matched weights
             # used_params = loaded_params
@@ -1817,7 +1845,8 @@ def convnext_timm_tiny_s4nd_2d_to_3d(model, state_dict, ignore_head=True, jank=F
         # keys match
         else:
             # check if mismatched shape, if so, need to inflate
-            # this covers cases where we did not use s4 (eg, optionally use conv2d in downsample or the stem)
+            # this covers cases where we did not use s4 (eg, optionally use conv2d in downsample
+            # or the stem)
             try:
                 if (
                     model_scratch_params_dict[key].ndim
@@ -1830,7 +1859,8 @@ def convnext_timm_tiny_s4nd_2d_to_3d(model, state_dict, ignore_head=True, jank=F
                     index = -3
                     dim_len = model_scratch_params_dict[key].shape[index]
                     # loaded_params = state_dict[key_with_prefix].unsqueeze(index)  # unsqueeze
-                    # new_state_dict[key_with_prefix] = torch.cat(dim_len * [loaded_params], axis=index)  # stack at this dim
+                    # new_state_dict[key_with_prefix] = torch.cat(dim_len * [loaded_params],
+                    # axis=index)  # stack at this dim
                     new_state_dict[key_with_prefix] = repeat(
                         state_dict[old_key_with_prefix],
                         "... h w -> ... t h w",

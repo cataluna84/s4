@@ -45,11 +45,14 @@ def create_vocab_from_iterable(
 ):
     r"""Code which maps tokens to indices.
 
-    Note that the ordering in which key value pairs were inserted in the `ordered_dict` will be respected when building the vocab.
-    Therefore if sorting by token frequency is important to the user, the `ordered_dict` should be created in a way to reflect this.
+    Note that the ordering in which key value pairs were inserted in the `ordered_dict` will be
+    respected when building the vocab.
+    Therefore if sorting by token frequency is important to the user, the `ordered_dict` should
+    be created in a way to reflect this.
 
     Args:
-        ordered_dict: Ordered Dictionary mapping tokens to their corresponding occurance frequencies.
+        ordered_dict: Ordered Dictionary mapping tokens to their corresponding occurance
+            frequencies.
         min_freq: The minimum frequency needed to include a token in the vocabulary.
         specials: Special symbols to add. The order of supplied tokens will be preserved.
         special_first: Indicates whether to insert symbols at the beginning or at the end.
@@ -299,7 +302,10 @@ class IMDB(SequenceDataset):
 
     @property
     def _cache_dir_name(self):
-        return f"l_max-{self.l_max}-level-{self.level}-min_freq-{self.min_freq}-append_bos-{self.append_bos}-append_eos-{self.append_eos}"
+        return (
+            f"l_max-{self.l_max}-level-{self.level}-min_freq-{self.min_freq}-append_bos-"
+            f"{self.append_bos}-append_eos-{self.append_eos}"
+        )
 
 
 import pandas as pd

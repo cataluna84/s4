@@ -1,4 +1,5 @@
-"""Implementations of several types of Discrete Sin/Cosine Transforms with various reductions to FFT.
+"""Implementations of several types of Discrete Sin/Cosine Transforms with various reductions to
+FFT.
 
 Currently not used by S4.
 """
@@ -11,7 +12,10 @@ from einops import rearrange, repeat
 
 
 class DCT(nn.Module):
-    """Reductions adapted from https://dsp.stackexchange.com/questions/2807/fast-cosine-transform-via-fft."""
+    """
+    Reductions adapted from
+    https://dsp.stackexchange.com/questions/2807/fast-cosine-transform-via-fft.
+    """
 
     def __init__(self, N, norm="backward"):
         super().__init__()
@@ -62,7 +66,8 @@ class DCT(nn.Module):
 
         The reduction from the DSP forum is not quite correct in the complex input case.
         halfshift(FFT[a, b, c, d, d, c, b, a]) -> [A, B, C, D, 0, -D, -C, -B]
-        In the case of real input, the intermediate step after FFT has form [A, B, C, D, 0, D*, C*, B*]
+        In the case of real input, the intermediate step after FFT has form [A, B, C, D, 0, D*,
+        C*, B*]
         """
         assert self.N == x.shape[-1]
         x = torch.cat([x, x.flip(-1)], dim=-1)

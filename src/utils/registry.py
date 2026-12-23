@@ -67,7 +67,8 @@ model = {
     "timm/convnext_small": "src.models.baselines.convnext_timm.convnext_small",
     "timm/convnext_tiny": "src.models.baselines.convnext_timm.convnext_tiny",
     "timm/convnext_micro": "src.models.baselines.convnext_timm.convnext_micro",
-    "timm/resnet50": "src.models.baselines.resnet_timm.resnet50",  # Can also register many other variants in resnet_timm
+    # Can also register many other variants in resnet_timm
+    "timm/resnet50": "src.models.baselines.resnet_timm.resnet50",
     "timm/convnext_tiny_3d": "src.models.baselines.convnext_timm.convnext3d_tiny",
     # Segmentation models
     "convnext_unet_tiny": "src.models.segmentation.convnext_unet.convnext_tiny_unet",
@@ -102,5 +103,7 @@ layer_decay = {
 
 model_state_hook = {
     "convnext_timm_tiny_2d_to_3d": "src.models.baselines.convnext_timm.convnext_timm_tiny_2d_to_3d",
-    "convnext_timm_tiny_s4nd_2d_to_3d": "src.models.baselines.convnext_timm.convnext_timm_tiny_s4nd_2d_to_3d",
+    "convnext_timm_tiny_s4nd_2d_to_3d": (
+        "src.models.baselines.convnext_timm.convnext_timm_tiny_s4nd_2d_to_3d"
+    ),
 }

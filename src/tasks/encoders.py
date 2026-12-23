@@ -19,9 +19,11 @@ from src.models.sequence.backbones.block import SequenceResidualBlock
 class Encoder(nn.Module):
     """Encoder abstraction.
 
-    Accepts a tensor and optional kwargs. Outside of the main tensor, all other arguments should be kwargs.
+    Accepts a tensor and optional kwargs. Outside of the main tensor, all other arguments should
+    be kwargs.
     Returns a tensor and optional kwargs.
-    Encoders are combined via U.PassthroughSequential which passes these kwargs through in a pipeline. The resulting kwargs are accumulated and passed into the model backbone.
+    Encoders are combined via U.PassthroughSequential which passes these kwargs through in a
+    pipeline. The resulting kwargs are accumulated and passed into the model backbone.
 
     """
 
@@ -155,7 +157,9 @@ class TimestampEmbeddingEncoder(Encoder):
         "year": (
             1950,
             2010,
-        ),  # (1800, 3000) used to be (1970, datetime.datetime.now().year + 1) but was not enough for all datasets in monash
+            # (1800, 3000) used to be (1970, datetime.datetime.now().year + 1) but was not enough
+            # for all datasets in monash
+        ),
         "dayofweek": (0, 6),
         "dayofyear": (1, 366),
         "quarter": (1, 4),
@@ -235,7 +239,8 @@ class TSIndexEmbeddingEncoder(Encoder):
         if self.table:
             x = x + self.embedding(idxs.to(torch.long)).unsqueeze(1)
         else:
-            # x = self.linear(torch.cat([x, self.embedding((2 * idxs / self.n_ts - 1)[:, None, None]).repeat((1, x.shape[1], 1))], axis=-1))
+            # x = self.linear(torch.cat([x, self.embedding((2 * idxs / self.n_ts - 1)[:, None,
+            # None]).repeat((1, x.shape[1], 1))], axis=-1))
             x = self.linear(
                 torch.cat(
                     [

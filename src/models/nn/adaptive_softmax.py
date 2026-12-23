@@ -259,7 +259,9 @@ class ProjectedAdaptiveLogSoftmax(nn.Module):
 
                 offset += logprob_i.size(
                     0
-                )  # TODO This should be a bug in the original implementation; it should go into the continue case above as well
+                    # TODO This should be a bug in the original implementation; it should go into
+                    # the continue case above as well
+                )
 
         return nll.mean()  # TODO maybe cases for length or padding_mask
 
@@ -339,7 +341,8 @@ class ProjectedAdaptiveLogSoftmax(nn.Module):
 
 
 class AdaptiveEmbedding(nn.Module):
-    """Copy of transformers.AdaptiveEmbedding that works with fp16 by replacing the index_put_ operation
+    """Copy of transformers.AdaptiveEmbedding that works with fp16 by replacing the index_put_
+    operation
 
     Initialization has been fixed for the case when d_proj = d_embed
     """
@@ -376,21 +379,25 @@ class AdaptiveEmbedding(nn.Module):
                 nn.Embedding(n_token, d_embed, sparse=sample_softmax > 0)
             )
             _init_embed(self.emb_layers[-1].weight, d_embed, init_scale)
-            # torch.nn.init.normal_(self.emb_layers[-1].weight, mean=0, std=init_scale * d_embed ** -.5)
+            # torch.nn.init.normal_(self.emb_layers[-1].weight, mean=0, std=init_scale * d_embed
+            # ** -.5)
             if d_proj != d_embed:  # TODO
                 # self.emb_projs.append(nn.Parameter(torch.FloatTensor(d_proj, d_embed)))
                 self.emb_projs.append(nn.Parameter(torch.FloatTensor(d_proj, d_embed)))
-                # torch.nn.init.normal_(self.emb_projs[-1], mean=0, std=init_scale * 1./self.emb_scale)
+                # torch.nn.init.normal_(self.emb_projs[-1], mean=0, std=init_scale *
+                # 1./self.emb_scale)
                 _init_proj(self.emb_projs[-1], d_proj, init_scale)
         else:
             for i in range(len(self.cutoffs)):
                 l_idx, r_idx = self.cutoff_ends[i], self.cutoff_ends[i + 1]
                 d_emb_i = d_embed // (div_val**i)
                 self.emb_layers.append(nn.Embedding(r_idx - l_idx, d_emb_i))
-                # torch.nn.init.normal_(self.emb_layers[-1].weight, mean=0, std=init_scale * d_emb_i ** -.5)
+                # torch.nn.init.normal_(self.emb_layers[-1].weight, mean=0, std=init_scale *
+                # d_emb_i ** -.5)
                 _init_embed(self.emb_layers[-1].weight, d_emb_i, init_scale)
                 self.emb_projs.append(nn.Parameter(torch.FloatTensor(d_proj, d_emb_i)))
-                # torch.nn.init.normal_(self.emb_projs[-1], mean=0, std=init_scale * 1./self.emb_scale)
+                # torch.nn.init.normal_(self.emb_projs[-1], mean=0, std=init_scale *
+                # 1./self.emb_scale)
                 _init_proj(self.emb_projs[-1], d_proj, init_scale)
 
     def forward(self, inp):
@@ -404,7 +411,8 @@ class AdaptiveEmbedding(nn.Module):
             inp_flat = inp.reshape(-1)
 
             # Changes from original impl
-            # emb_flat = torch.zeros([inp_flat.size(0), self.d_proj], dtype=param.dtype, device=param.device)
+            # emb_flat = torch.zeros([inp_flat.size(0), self.d_proj], dtype=param.dtype,
+            # device=param.device)
             embeddings = []
             indices = torch.zeros_like(
                 inp_flat

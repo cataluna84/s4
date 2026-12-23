@@ -79,7 +79,8 @@ def BatchNorm(nf, ndim=2, norm_type=NormType.Batch, **kwargs):
 
 
 class ConvLayer(nn.Sequential):
-    "Create a sequence of convolutional (`ni` to `nf`), ReLU (if `use_activ`) and `norm_type` layers."
+    """Create a sequence of convolutional (`ni` to `nf`), ReLU (if `use_activ`) and
+    `norm_type` layers."""
 
     def __init__(
         self,
@@ -243,7 +244,7 @@ class ResBlock(nn.Module):
         return self.act(self.convpath(x) + self.idpath(x))
 
 
-######################### adapted from vison.models.xresnet
+# adapted from vison.models.xresnet
 def init_cnn(m):
     if getattr(m, "bias", None) is not None:
         nn.init.constant_(m.bias, 0)

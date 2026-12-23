@@ -5,7 +5,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-##############################################################################################################################################
+########################################################################################
 # utility functions
 
 
@@ -179,7 +179,8 @@ def create_head1d(
     act="relu",
     concat_pooling=True,
 ):
-    "Model head that takes `nf` features, runs through `lin_ftrs`, and about `nc` classes; added bn and act here"
+    """Model head that takes `nf` features, runs through `lin_ftrs`, and about `nc`
+    classes; added bn and act here"""
     lin_ftrs = (
         [2 * nf if concat_pooling else nf, nc]
         if lin_ftrs is None
@@ -199,7 +200,7 @@ def create_head1d(
     return nn.Sequential(*layers)
 
 
-##############################################################################################################################################
+########################################################################################
 # basic convolutional architecture
 
 
@@ -277,7 +278,8 @@ class basic_conv1d(nn.Sequential):
         # head
         # layers.append(nn.AdaptiveAvgPool1d(1))
         # layers.append(nn.Linear(filters[-1],num_classes))
-        # head #inplace=True leads to a runtime error see ReLU+ dropout https://discuss.pytorch.org/t/relu-dropout-inplace/13467/5
+        # head #inplace=True leads to a runtime error see ReLU+ dropout
+        # https://discuss.pytorch.org/t/relu-dropout-inplace/13467/5
         self.headless = headless
         if headless is True:
             head = nn.Sequential(nn.AdaptiveAvgPool1d(1), Flatten())

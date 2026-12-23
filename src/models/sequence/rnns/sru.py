@@ -80,7 +80,7 @@ class SRUCell(CellBase):
             self.residual_transform = nn.Identity()
 
     def forward(self, x, c):
-        ### Update hidden state
+        # Update hidden state
         g = torch.sigmoid(self.W_fx(x) + self.W_fc * c)
         c_ = (1.0 - g) * c + g * self.W(x)
 
@@ -103,7 +103,8 @@ class SRURNNGate(nn.Module):
 
     def __init__(self, d_model, feedback=True):
         """
-        feedback: control whether cell state feeds back into itself. If False, this is essentially a QRNN reduce
+        feedback: control whether cell state feeds back into itself. If False, this is
+            essentially a QRNN reduce
         """
         super().__init__()
         self.d_model = d_model

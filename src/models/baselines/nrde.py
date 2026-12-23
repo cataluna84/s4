@@ -9,7 +9,8 @@ from torchdiffeq import odeint, odeint_adjoint
 
 def rdeint(logsig, h0, func, method="rk4", adjoint=False, return_sequences=False):
     """Analogous to odeint but for RDEs.
-    Note that we do not have time intervals here. This is because the log-ode method is always evaluated on [0, 1] and
+    Note that we do not have time intervals here. This is because the log-ode method is always
+    evaluated on [0, 1] and
     thus are grid is always [0, 1, ..., num_intervals+1].
     Args:
         logsig (torch.Tensor): A tensor of logsignature of shape [N, L, logsig_dim]
@@ -17,9 +18,11 @@ def rdeint(logsig, h0, func, method="rk4", adjoint=False, return_sequences=False
         func (nn.Module): The function to apply to the state h0.
         method (str): The solver to use.
         adjoint (bool): Set True to use the adjoint method.
-        return_sequences (bool): Set True to return a prediction at each step, else return just terminal time.
+        return_sequences (bool): Set True to return a prediction at each step, else return just
+            terminal time.
     Returns:
-        torch.Tensor: The values of the hidden states at the specified times. This has shape [N, L, num_hidden].
+        torch.Tensor: The values of the hidden states at the specified times. This has shape [N,
+        L, num_hidden].
     """
     # Method to get the logsig value
     logsig_getter = _GetLogsignature(logsig)
@@ -46,8 +49,10 @@ def set_options(logsig, return_sequences=False, eps=1e-5):
     """Sets the options to be passed to the relevant `odeint` function.
     Args:
         logsig (torch.Tensor): The logsignature of the path.
-        return_sequences (bool): Set True if a regression problem where we need the full sequence. This requires us
-            specifying the time grid as `torch.arange(0, T_final)` which is less memory efficient that specifying
+        return_sequences (bool): Set True if a regression problem where we need the full
+            sequence. This requires us
+            specifying the time grid as `torch.arange(0, T_final)` which is less memory
+            efficient that specifying
             the times `t = torch.Tensor([0, T_final])` along with an `step_size=1` in the options.
         eps (float): The epsilon perturbation to make to integration points to distinguish the ends.
     Returns:
@@ -65,10 +70,14 @@ def set_options(logsig, return_sequences=False, eps=1e-5):
 
 class _GetLogsignature:
     """Given a time value, gets the corresponding piece of the log-signature.
-    When performing a forward solve, torchdiffeq will give us the time value that it is solving the ODE on, and we need
-    to return the correct piece of the log-signature corresponding to that value. For example, let our intervals ends
-    be the integers from 0 to 10. Then if the time value returned by torchdiffeq is 5.5, we need to return the
-    logsignature on [5, 6]. This function simply holds the logsignature, and interval end times, and returns the
+    When performing a forward solve, torchdiffeq will give us the time value that it is solving
+    the ODE on, and we need
+    to return the correct piece of the log-signature corresponding to that value. For example,
+    let our intervals ends
+    be the integers from 0 to 10. Then if the time value returned by torchdiffeq is 5.5, we need
+    to return the
+    logsignature on [5, 6]. This function simply holds the logsignature, and interval end times,
+    and returns the
     correct logsignature given any time.
     """
 
@@ -82,10 +91,12 @@ class _GetLogsignature:
 
 
 class _NRDECell(nn.Module):
-    """Applies the function to the previous hidden state, and then applies the output linearly onto the log-signature.
+    """Applies the function to the previous hidden state, and then applies the output linearly
+    onto the log-signature.
     The NeuralRDE model solves the following equation:
         dH = f(H) o logsignature(X_{t_i, t_{i+1}) dt;    H(0) = H_t_i.
-    given a function f, this class applies that function to the hidden state, and then applies that result linearly onto
+    given a function f, this class applies that function to the hidden state, and then applies
+    that result linearly onto
     the correct piece of the logsignature.
     """
 
@@ -102,10 +113,13 @@ class _NRDECell(nn.Module):
 
 class NeuralRDE(nn.Module):
     """The generic module for learning with Neural RDEs.
-    This class wraps the `NeuralRDECell` that acts like an RNN-Cell. This method simply initialises the hidden dynamics
-    and computes the updated hidden dynamics through a call to `ode_int` using the `NeuralRDECell` as the function that
+    This class wraps the `NeuralRDECell` that acts like an RNN-Cell. This method simply
+    initialises the hidden dynamics
+    and computes the updated hidden dynamics through a call to `ode_int` using the
+    `NeuralRDECell` as the function that
     computes the update.
-    Here we model the dynamics of some abstract hidden state H via a CDE, and the response as a linear functional of the
+    Here we model the dynamics of some abstract hidden state H via a CDE, and the response as a
+    linear functional of the
     hidden state, that is:
         dH = f(H)dX;    Y = L(H).
     """
@@ -125,17 +139,20 @@ class NeuralRDE(nn.Module):
     ):
         """
         Args:
-            initial_dim (int): We use the initial value (t_0 x_0) as an initial condition else we have translation
+            initial_dim (int): We use the initial value (t_0 x_0) as an initial condition else
+                we have translation
                 invariance.
             logsig_dim (int): The dimension of the log-signature.
             hidden_dim (int): The dimension of the hidden state.
             output_dim (int): The dimension of the output.
             hidden_hidden_dim (int): The dimension of the hidden layer in the RNN-like block.
-            num_layers (int): The number of hidden layers in the vector field. Set to 0 for a linear vector field.
+            num_layers (int): The number of hidden layers in the vector field. Set to 0 for a
+                linear vector field.
             apply_final_linear (bool): Set False to ignore the final linear output.
             solver (str): ODE solver, must be implemented in torchdiffeq.
             adjoint (bool): Set True to use odeint_adjoint.
-            return_sequences (bool): If True will return the linear function on the final layer, else linear function on
+            return_sequences (bool): If True will return the linear function on the final layer,
+                else linear function on
                 all layers.
         """
         super().__init__()
@@ -197,8 +214,10 @@ class _NRDEFunc(nn.Module):
     """The function applied to the hidden state in the log-ode method.
     This creates a simple RNN-like block to be used as the computation function f in:
         dh/dt = f(h) o logsig(X_{[t_i, t_{i+1}]})
-    To build a custom version, simply use any NN architecture such that `input_dim` is the size of the hidden state,
-    and the output dim must be of size `input_dim * logsig_dim`. Simply reshape the output onto a tensor of size
+    To build a custom version, simply use any NN architecture such that `input_dim` is the size
+    of the hidden state,
+    and the output dim must be of size `input_dim * logsig_dim`. Simply reshape the output onto
+    a tensor of size
     `[batch, input_dim, logsig_dim]`.
     """
 

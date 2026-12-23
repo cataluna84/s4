@@ -173,7 +173,9 @@ def mae(outs, y, len_batch=None):
 def loss(x, y, loss_fn):
     """Metric that just returns the loss function.
 
-    This metric may be useful because the training loss may add extra regularization (e.g. weight decay implemented as L2 penalty), while adding this as a metric skips the additional losses
+    This metric may be useful because the training loss may add extra regularization (e.g.
+    weight decay implemented as L2 penalty), while adding this as a metric skips the additional
+    losses
     """
     return loss_fn(x, y)
 

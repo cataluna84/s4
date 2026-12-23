@@ -1,8 +1,10 @@
 """PL callbacks for monitoring computation speed.
 
-Adapted from https://github.com/HazyResearch/transformers/blob/master/src/callbacks/speed_monitor.py.
+Adapted from
+https://github.com/HazyResearch/transformers/blob/master/src/callbacks/speed_monitor.py.
 
-In turn adapted from https://pytorch-lightning.readthedocs.io/en/latest/_modules/pytorch_lightning/callbacks/gpu_stats_monitor.html#GPUStatsMonitor.
+In turn adapted from
+https://pytorch-lightning.readthedocs.io/en/latest/_modules/pytorch_lightning/callbacks/gpu_stats_monitor.html#GPUStatsMonitor.
 We only need the speed monitoring, not the GPU monitoring.
 """
 

@@ -341,9 +341,9 @@ class WikiText2(SequenceDataset):
                 check=True,
             )
 
-    def setup(
-        self, stage=None
-    ):  # [21-09-10 AG]: TODO shouldn't this tokenization happen in the prepare_data? since we're caching it it doesn't really matter, but still
+    def setup(self, stage=None):
+        # [21-09-10 AG]: TODO shouldn't this tokenization happen in the prepare_data? since
+        # we're caching it it doesn't really matter, but still
         if self.data_dir is None:
             self.data_dir = default_data_path / self._name_
         if self.bpe:

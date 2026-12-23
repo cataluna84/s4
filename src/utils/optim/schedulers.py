@@ -82,7 +82,8 @@ def Constant(optimizer, warmup_step):
 
 
 class TimmCosineLRScheduler(CosineLRScheduler, torch.optim.lr_scheduler._LRScheduler):
-    """Wrap timm.scheduler.CosineLRScheduler so we can call scheduler.step() without passing in epoch.
+    """Wrap timm.scheduler.CosineLRScheduler so we can call scheduler.step() without passing in
+    epoch.
     It supports resuming as well.
     """
 

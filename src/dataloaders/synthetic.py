@@ -19,11 +19,15 @@ class Copying(SequenceDataset):
             "l_memorize": 10,  # number of tokens to memorize
             "n_tokens": 10,  # alphabet size
             "lag": False,
-            "variable": False,  # Randomly distribute memorization tokens throughout sequence instead of frontloading them
+            # Randomly distribute memorization tokens throughout sequence instead of
+            # frontloading them
+            "variable": False,
             "variable_length": False,  # Randomize number of tokens to memorize
             "one_hot": False,
             "reverse": False,
-            "static": False,  # Use a static dataset of size n_train, otherwise always use random data with n_train per epoch
+            # Use a static dataset of size n_train, otherwise always use random data with
+            # n_train per epoch
+            "static": False,
             "n_train": 10000,
             "n_eval": 1000,
         }
@@ -110,7 +114,9 @@ class Reconstruct(SequenceDataset):
             "dt": 0.001,
             "freq": 1.0,
             "seed": 0,
-            "static": False,  # Use a static dataset of size n_train, otherwise always use random data with n_train per epoch
+            # Use a static dataset of size n_train, otherwise always use random data with
+            # n_train per epoch
+            "static": False,
             "n_train": 10000,
             "n_eval": 1000,
         }
@@ -171,7 +177,9 @@ class Delay(SequenceDataset):
             "l_lag": None,  # length to reconstruct
             "dt": 0.001,
             "freq": 100.0,
-            "static": False,  # Use a static dataset of size n_train, otherwise always use random data with n_train per epoch
+            # Use a static dataset of size n_train, otherwise always use random data with
+            # n_train per epoch
+            "static": False,
             "n_train": 10000,
             "n_eval": 1000,
         }
@@ -182,7 +190,8 @@ class Delay(SequenceDataset):
 
     @property
     def d_output(self):
-        # NOTE: To reproduce numbers from HTTYH paper, set this equal to 4. There was a bug in the implementation at the time
+        # NOTE: To reproduce numbers from HTTYH paper, set this equal to 4. There was a bug in
+        # the implementation at the time
         return self.n_lag
 
     @property

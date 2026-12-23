@@ -20,9 +20,11 @@ zoh_aliases = ["zoh"]
 
 
 class MemoryCell(RNNCell):
-    """This class handles the general architectural wiring of the HiPPO-RNN, in particular the interaction between the hidden state and the linear memory state.
+    """This class handles the general architectural wiring of the HiPPO-RNN, in particular the
+    interaction between the hidden state and the linear memory state.
 
-    Specific variants can be instantiated by subclassing this with an appropriately defined update_memory() method.
+    Specific variants can be instantiated by subclassing this with an appropriately defined
+    update_memory() method.
     """
 
     name = None

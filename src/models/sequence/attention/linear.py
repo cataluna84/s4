@@ -90,7 +90,8 @@ def causal_linear_attention(q, k, v, eps=1e-6, need_weights=False):
 # not being used
 
 
-# Adapted from https://github.com/idiap/fast-transformers/blob/master/fast_transformers/attention/linear_attention.py
+# Adapted from
+# https://github.com/idiap/fast-transformers/blob/master/fast_transformers/attention/linear_attention.py
 class LinearAttention(nn.Module):
     """Implement unmasked attention using dot product of feature maps in
     O(N D^2) complexity.
@@ -167,7 +168,8 @@ class LinearAttention(nn.Module):
 
 @TransposedModule
 class Performer(SequenceModule):
-    # TODO [21-09-29] the MHA class should take options for attention like full, performer, etc. Currently this is essentially duplicated from MultiheadAttention class."""
+    # TODO [21-09-29] the MHA class should take options for attention like full, performer, etc.
+    # Currently this is essentially duplicated from MultiheadAttention class."""
     def __init__(self, d_model, n_heads, *args, causal=True, **kwargs):
         super().__init__()
         self.d_model = d_model

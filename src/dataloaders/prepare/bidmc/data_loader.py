@@ -1,7 +1,8 @@
 """Utilities for working with .ts files.
 
 Taken from https://github.com/ChangWeiTan/TS-Extrinsic-Regression/blob/master/utils/data_loader.py.
-Required to handle the @targetlabel tag which sktime.data_io.load_from_tsfile_to_dataframe does not support.
+Required to handle the @targetlabel tag which sktime.data_io.load_from_tsfile_to_dataframe does
+not support.
 """
 
 import numpy as np
@@ -53,16 +54,19 @@ def load_from_tsfile_to_dataframe(
     full_file_path_and_name: str
         The full pathname of the .ts file to read.
     return_separate_X_and_y: bool
-        true if X and Y values should be returned as separate Data Frames (X) and a numpy array (y), false otherwise.
+        true if X and Y values should be returned as separate Data Frames (X) and a numpy array
+        (y), false otherwise.
         This is only relevant for data that
     replace_missing_vals_with: str
        The value that missing values in the text file should be replaced with prior to parsing.
     Returns
     -------
     DataFrame, ndarray
-        If return_separate_X_and_y then a tuple containing a DataFrame and a numpy array containing the relevant time-series and corresponding class values.
+        If return_separate_X_and_y then a tuple containing a DataFrame and a numpy array
+        containing the relevant time-series and corresponding class values.
     DataFrame
-        If not return_separate_X_and_y then a single DataFrame containing all time-series and (if relevant) a column "class_vals" the associated class values.
+        If not return_separate_X_and_y then a single DataFrame containing all time-series and
+        (if relevant) a column "class_vals" the associated class values.
     """
 
     # Initialize flags and variables used when parsing the file
@@ -96,7 +100,8 @@ def load_from_tsfile_to_dataframe(
             # Empty lines are valid at any point in a file
             if line:
                 # Check if this line contains metadata
-                # Please note that even though metadata is stored in this function it is not currently published externally
+                # Please note that even though metadata is stored in this function it is not
+                # currently published externally
                 if line.startswith("@problemname"):
                     # Check that the data has not started
                     if data_started:
@@ -221,7 +226,8 @@ def load_from_tsfile_to_dataframe(
                     else:
                         has_data_tag = True
                         data_started = True
-                # If the 'data tag has been found then metadata has been parsed and data can be loaded
+                # If the 'data tag has been found then metadata has been parsed and data can be
+                # loaded
                 elif data_started:
                     # Check that a full set of metadata has been provided
                     incomplete_regression_meta_data = (
@@ -251,7 +257,8 @@ def load_from_tsfile_to_dataframe(
 
                     # Check if we dealing with data that has timestamps
                     if timestamps:
-                        # We're dealing with timestamps so cannot just split line on ':' as timestamps may contain one
+                        # We're dealing with timestamps so cannot just split line on ':' as
+                        # timestamps may contain one
                         has_another_value = False
                         has_another_dimension = False
 
@@ -267,7 +274,8 @@ def load_from_tsfile_to_dataframe(
                             while char_num < line_len and str.isspace(line[char_num]):
                                 char_num += 1
 
-                            # See if there is any more data to read in or if we should validate that read thus far
+                            # See if there is any more data to read in or if we should validate
+                            # that read thus far
 
                             if char_num < line_len:
                                 # See if we have an empty dimension (i.e. no values)
@@ -296,7 +304,7 @@ def load_from_tsfile_to_dataframe(
 
                                         # if class_val not in class_val_list:
                                         #     raise TsFileParseException(
-                                        #         "the class value '" + class_val + "' on line " + str(
+                                        # "the class value '" + class_val + "' on line " + str(
                                         #             line_num + 1) + " is not valid")
 
                                         class_val_list.append(float(class_val))
@@ -351,7 +359,8 @@ def load_from_tsfile_to_dataframe(
                                         ):
                                             char_num += 1
 
-                                        # Check if there is another value or dimension to process after this tuple
+                                        # Check if there is another value or dimension to
+                                        # process after this tuple
 
                                         if char_num >= line_len:
                                             has_another_value = False
@@ -367,7 +376,8 @@ def load_from_tsfile_to_dataframe(
 
                                         char_num += 1
 
-                                        # Get the numeric value for the tuple by reading from the end of the tuple data backwards to the last comma
+                                        # Get the numeric value for the tuple by reading from
+                                        # the end of the tuple data backwards to the last comma
 
                                         last_comma_index = tuple_data.rfind(",")
 
@@ -390,7 +400,8 @@ def load_from_tsfile_to_dataframe(
                                                 + str(this_line_num_dimensions + 1)
                                                 + " on line "
                                                 + str(line_num + 1)
-                                                + " contains a tuple that does not have a valid numeric value"
+                                                + " contains a tuple that does not have "
+                                                "a valid numeric value"
                                             )
 
                                         # Check the type of timestamp that we have
@@ -422,7 +433,8 @@ def load_from_tsfile_to_dataframe(
                                             except ValueError:
                                                 timestamp_is_timestamp = False
 
-                                        # Make sure that the timestamps in the file (not just this dimension or case) are consistent
+                                        # Make sure that the timestamps in the file (not just
+                                        # this dimension or case) are consistent
 
                                         if (
                                             not timestamp_is_timestamp
@@ -434,9 +446,8 @@ def load_from_tsfile_to_dataframe(
                                                 + str(this_line_num_dimensions + 1)
                                                 + " on line "
                                                 + str(line_num + 1)
-                                                + " contains a tuple that has an invalid timestamp '"
-                                                + timestamp
-                                                + "'"
+                                                + " contains a tuple that has an invalid "
+                                                "timestamp '" + timestamp + "'"
                                             )
 
                                         if (
@@ -449,7 +460,8 @@ def load_from_tsfile_to_dataframe(
                                                 + str(this_line_num_dimensions + 1)
                                                 + " on line "
                                                 + str(line_num + 1)
-                                                + " contains tuples where the timestamp format is inconsistent"
+                                                + " contains tuples where the timestamp "
+                                                "format is inconsistent"
                                             )
 
                                         if (
@@ -462,7 +474,8 @@ def load_from_tsfile_to_dataframe(
                                                 + str(this_line_num_dimensions + 1)
                                                 + " on line "
                                                 + str(line_num + 1)
-                                                + " contains tuples where the timestamp format is inconsistent"
+                                                + " contains tuples where the timestamp "
+                                                "format is inconsistent"
                                             )
 
                                         if (
@@ -475,7 +488,8 @@ def load_from_tsfile_to_dataframe(
                                                 + str(this_line_num_dimensions + 1)
                                                 + " on line "
                                                 + str(line_num + 1)
-                                                + " contains tuples where the timestamp format is inconsistent"
+                                                + " contains tuples where the timestamp "
+                                                "format is inconsistent"
                                             )
 
                                         # Store the values
@@ -483,7 +497,8 @@ def load_from_tsfile_to_dataframe(
                                         timestamps_for_dimension += [timestamp]
                                         values_for_dimension += [value]
 
-                                        #  If this was our first tuple then we store the type of timestamp we had
+                                        # If this was our first tuple then we store the type of
+                                        # timestamp we had
 
                                         if (
                                             previous_timestamp_was_timestamp is None
@@ -575,10 +590,12 @@ def load_from_tsfile_to_dataframe(
                                     raise TsFileParseException(
                                         "line "
                                         + str(line_num + 1)
-                                        + " does not have the same number of dimensions as the previous line of data"
+                                        + " does not have the same number of dimensions "
+                                        "as the previous line of data"
                                     )
 
-                        # Check that we are not expecting some more data, and if not, store that processed above
+                        # Check that we are not expecting some more data, and if not, store that
+                        # processed above
 
                         if has_another_value:
                             raise TsFileParseException(
@@ -615,10 +632,12 @@ def load_from_tsfile_to_dataframe(
                             raise TsFileParseException(
                                 "line "
                                 + str(line_num + 1)
-                                + " does not have the same number of dimensions as the previous line of data"
+                                + " does not have the same number of dimensions as the "
+                                "previous line of data"
                             )
 
-                        # Check if we should have class values, and if so that they are contained in those listed in the metadata
+                        # Check if we should have class values, and if so that they are
+                        # contained in those listed in the metadata
 
                         if target_labels and len(class_val_list) == 0:
                             raise TsFileParseException(
@@ -626,7 +645,8 @@ def load_from_tsfile_to_dataframe(
                             )
                     else:
                         dimensions = line.split(":")
-                        # If first row then note the number of dimensions (that must be the same for all cases)
+                        # If first row then note the number of dimensions (that must be the same
+                        # for all cases)
                         if is_first_case:
                             num_dimensions = len(dimensions)
 
@@ -637,7 +657,8 @@ def load_from_tsfile_to_dataframe(
                                 instance_list.append([])
                             is_first_case = False
 
-                        # See how many dimensions that the case whose data in represented in this line has
+                        # See how many dimensions that the case whose data in represented in
+                        # this line has
                         this_line_num_dimensions = len(dimensions)
 
                         if target_labels:

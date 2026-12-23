@@ -29,10 +29,12 @@ class ProgressiveResizing(Callback):
         self._current_stage = 0
 
     def _verify_stages(self, trainer, model):
-        # Double-check that stage parameters are correct, otherwise we'll fail in the middle of training
+        # Double-check that stage parameters are correct, otherwise we'll fail in the middle of
+        # training
         for stage in self.stage_params:
             if hasattr(stage, "scheduler"):
-                # Verify that we can actually create the scheduler when we need to update it in each stage
+                # Verify that we can actually create the scheduler when we need to update it in
+                # each stage
                 scheduler = utils.instantiate(
                     registry.scheduler,
                     {**model.hparams.scheduler, **stage["scheduler"]},
@@ -79,14 +81,16 @@ class ProgressiveResizing(Callback):
 
         assert len(trainer.lr_schedulers) == 1
         # Reinitialize the scheduler
-        # We don't need to carry over information from the last scheduler e.g. the last_epoch property,
+        # We don't need to carry over information from the last scheduler e.g. the last_epoch
+        # property,
         # because that will mess with the new scheduler when we step it
         hparams = {
             **model.hparams.scheduler,
             **self.stage_params[self._current_stage]["scheduler"],
         }
 
-        # Note that passing in the optimizer below is okay: the scheduler will be reinitialized and doesn't seem to inherit any current lr info from the optimizer
+        # Note that passing in the optimizer below is okay: the scheduler will be reinitialized
+        # and doesn't seem to inherit any current lr info from the optimizer
         trainer.lr_schedulers[0]["scheduler"] = utils.instantiate(
             registry.scheduler, hparams, trainer.optimizers[0]
         )

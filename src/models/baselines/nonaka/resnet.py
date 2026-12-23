@@ -170,7 +170,8 @@ class ResNet1d(nn.Sequential):
         # head
         # layers_tmp.append(nn.AdaptiveAvgPool1d(1))
         # layers_tmp.append(Flatten())
-        # layers_tmp.append(nn.Linear((inplanes if fix_feature_dim else (2**len(layers)*inplanes)) * block.expansion, num_classes))
+        # layers_tmp.append(nn.Linear((inplanes if fix_feature_dim else
+        # (2**len(layers)*inplanes)) * block.expansion, num_classes))
 
         head = create_head1d(
             (inplanes if fix_feature_dim else (2 ** len(layers) * inplanes))
@@ -281,7 +282,8 @@ def noop(x):
 def conv1d(
     ni: int, nf: int, ks: int = 3, stride: int = 1, padding: int = None, bias=False
 ) -> nn.Conv1d:
-    "Create `nn.Conv1d` layer: `ni` inputs, `nf` outputs, `ks` kernel size. `padding` defaults to `k//2`."
+    """Create `nn.Conv1d` layer: `ni` inputs, `nf` outputs, `ks` kernel size. `padding`
+    defaults to `k//2`."""
     if padding is None:
         padding = ks // 2
     return nn.Conv1d(ni, nf, kernel_size=ks, stride=stride, padding=padding, bias=bias)

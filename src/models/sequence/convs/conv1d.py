@@ -25,7 +25,8 @@ class Conv1d(SequenceModule):
         **kwargs,
     ):
         # Accepted kwargs passed into Conv1d interface
-        # torch.nn.Conv1d(in_channels, out_channels, kernel_size, stride=1, padding=0, dilation=1, groups=1, bias=True, padding_mode='zeros', device=None, dtype=None)
+        # torch.nn.Conv1d(in_channels, out_channels, kernel_size, stride=1, padding=0,
+        # dilation=1, groups=1, bias=True, padding_mode='zeros', device=None, dtype=None)
         super().__init__()
 
         self.d_model = d_model

@@ -1,4 +1,7 @@
-"""Utils for the training loop. Adapted from https://github.com/HazyResearch/transformers/blob/master/src/utils/utils.py."""
+"""
+Utils for the training loop. Adapted from
+https://github.com/HazyResearch/transformers/blob/master/src/utils/utils.py.
+"""
 import logging
 import os
 import warnings
@@ -13,7 +16,8 @@ from pytorch_lightning.utilities import rank_zero_only
 from src.utils.config import omegaconf_filter_keys
 
 
-# Copied from https://docs.python.org/3/howto/logging-cookbook.html#using-a-context-manager-for-selective-logging
+# Copied from
+# https://docs.python.org/3/howto/logging-cookbook.html#using-a-context-manager-for-selective-logging
 # [21-09-17 AG] copied from Tri's infra, doesn't appear to be used
 class LoggingContext:
     def __init__(self, logger, level=None, handler=None, close=True):
@@ -105,7 +109,8 @@ def process_config(
             config.loader.num_workers = 0
 
     # disable adding new keys to config
-    # OmegaConf.set_struct(config, True) # [21-09-17 AG] I need this for .pop(_name_) pattern among other things
+    # OmegaConf.set_struct(config, True) # [21-09-17 AG] I need this for .pop(_name_) pattern
+    # among other things
 
     return config
 
@@ -170,7 +175,8 @@ def log_optimizer(logger, optimizer, keys):
                 + [f"{k} {v}" for k, v in group_hps.items()]
             )
         )
-        # print(f"Optimizer group {i} | {len(g['params'])} tensors | lr {g['lr']} | wd {g.get('weight_decay', None)}")
+        # print(f"Optimizer group {i} | {len(g['params'])} tensors | lr {g['lr']} | wd
+        # {g.get('weight_decay', None)}")
 
 
 """Old code for resuming logic moved to tests/"""

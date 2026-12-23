@@ -35,7 +35,8 @@ def fid(feat_data, feat_gen):
         covmean, _ = linalg.sqrtm(sigma_data.dot(sigma_gen), disp=False)
         if not np.isfinite(covmean).all():
             print(
-                "fid calculation produces singular product; adding perturbation to diagonal of cov estimates"
+                "fid calculation produces singular product; adding perturbation to "
+                "diagonal of cov estimates"
             )
             offset = np.eye(sigma_data.shape[0]) * 1e-4
             covmean, _ = linalg.sqrtm((sigma_data + offset).dot(sigma_gen + offset))
@@ -125,7 +126,8 @@ def two_proportions_z_test(p1, n1, p2, n2, significance_level, z_threshold=None)
     p = (p1 * n1 + p2 * n2) / (n1 + n2)
     se = np.sqrt(p * (1 - p) * (1 / n1 + 1 / n2))
     z = (p1 - p2) / se
-    # Allow defining a threshold in terms as Z (difference relative to the SE) rather than in p-values.
+    # Allow defining a threshold in terms as Z (difference relative to the SE) rather than in
+    # p-values.
     if z_threshold is not None:
         return abs(z) > z_threshold
     p_values = 2.0 * norm.cdf(-1.0 * np.abs(z))  # Two-tailed test

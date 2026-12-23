@@ -333,9 +333,10 @@ class QuantizedAutoregressiveAudio(SequenceDataset):
     def setup(self):
         from src.dataloaders.audio import QuantizedAudioDataset
 
-        assert (
-            self.path is not None or self.data_dir is not None
-        ), "Pass a path to a folder of audio: either `data_dir` for full directory or `path` for relative path."
+        assert self.path is not None or self.data_dir is not None, (
+            "Pass a path to a folder of audio: either `data_dir` for full directory or "
+            "`path` for relative path."
+        )
         if self.data_dir is None:
             self.data_dir = default_data_path / self.path
 
@@ -770,7 +771,8 @@ class LJSpeech(QuantizedAudioDataset):
             # Fit a label encoder mapping characters to numbers
             self.label_encoder = LabelEncoder()
             self.label_encoder.fit(list(self.vocab))
-            # add a token for padding, no additional token for UNK (our dev/test set contain no unseen characters)
+            # add a token for padding, no additional token for UNK (our dev/test set contain no
+            # unseen characters)
             self.vocab_size = len(self.vocab) + 1
 
             # Finalize the tokenized transcripts

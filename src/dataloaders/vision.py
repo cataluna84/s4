@@ -161,7 +161,8 @@ class CIFAR10C(SequenceDataset):
             'speckle_noise', 'zoom_blur']
 
     A full example of a command using this dataset:
-    `python -m train wandb=null experiment=s4-cifar dataset=cifar-c +train.validate_at_start=true dataset.corruption=gaussian_blur`
+    `python -m train wandb=null experiment=s4-cifar dataset=cifar-c
+    +train.validate_at_start=true dataset.corruption=gaussian_blur`
 
     Note that the metric people use for CIFAR-C is mean corruption error (mCE), normalized by
     the accuracy AlexNet gets on the dataset. You can use this spreadsheet to calculate mCE:
@@ -229,7 +230,10 @@ class CIFAR10C(SequenceDataset):
 
 
 class CIFAR10Generation(SequenceDataset):
-    """TODO there should be a way to combine this with main CIFAR class. the issue is making sure the torchvision.transforms are applied to output in the same way."""
+    """
+    TODO there should be a way to combine this with main CIFAR class. the issue is making sure
+    the torchvision.transforms are applied to output in the same way.
+    """
 
     _name_ = "cifargen"
 
@@ -327,10 +331,15 @@ class CIFAR10Generation(SequenceDataset):
 
 
 class CIFAR10GenerationFactored(CIFAR10Generation):
-    """Version of CIFAR-10 Density Estimation that keeps the sequence of length 1024 and factors the distribution over the 3 channels"""
+    """
+    Version of CIFAR-10 Density Estimation that keeps the sequence of length 1024 and factors
+    the distribution over the 3 channels
+    """
 
     _name_ = "cifargenf"
-    l_output = 1024  # Leaving this out or setting to None also works, to indicate that the entire length dimension is kept
+    # Leaving this out or setting to None also works, to indicate that the entire length
+    # dimension is kept
+    l_output = 1024
 
     @property
     def init_defaults(self):
@@ -395,7 +404,9 @@ class HMDB51(SequenceDataset):
             (train_len, self.dataset_train.num_videos - train_len),
             generator=torch.Generator().manual_seed(
                 getattr(self, "seed", 42)
-            ),  # PL is supposed to have a way to handle seeds properly, but doesn't seem to work for us
+                # PL is supposed to have a way to handle seeds properly, but doesn't seem to work
+                # for us
+            ),
         )
 
     def find_classes(self, directory):
@@ -600,7 +611,8 @@ class HMDB51(SequenceDataset):
 
 class ImageNet(SequenceDataset):
     """
-    .. figure:: https://3qeqpr26caki16dnhd19sv6by6v-wpengine.netdna-ssl.com/wp-content/uploads/2017/08/
+    .. figure::
+    https://3qeqpr26caki16dnhd19sv6by6v-wpengine.netdna-ssl.com/wp-content/uploads/2017/08/
         Sample-of-Images-from-the-ImageNet-Dataset-used-in-the-ILSVRC-Challenge.png
         :width: 400
         :alt: Imagenet
@@ -609,7 +621,8 @@ class ImageNet(SequenceDataset):
         - Each image is (3 x varies x varies) (here we default to 3 x 224 x 224)
     Imagenet train, val and test dataloaders.
     The train set is the imagenet train.
-    The val split is taken from train if a val_split % is provided, or will be the same as test otherwise
+    The val split is taken from train if a val_split % is provided, or will be the same as test
+    otherwise
     The test set is the official imagenet validation set.
 
     """
@@ -652,7 +665,8 @@ class ImageNet(SequenceDataset):
             )
 
     def prepare_data(self) -> None:
-        """This method already assumes you have imagenet2012 downloaded. It validates the data using the meta.bin.
+        """This method already assumes you have imagenet2012 downloaded. It validates the data
+        using the meta.bin.
         .. warning:: Please download imagenet on your own first.
         """
         if not self.use_archive_dataset:
@@ -802,7 +816,7 @@ class ImageNet(SequenceDataset):
             self.dataset_test = self.ImageFolder(
                 os.path.join(self.dir_path, "val"), transform=test_transforms
             )
-            ## modded, override (for debugging)
+            # modded, override (for debugging)
             # self.dataset_test = self.dataset_val
 
         # could modify mixup by reinstantiating self.mixup_fn (later maybe)
@@ -857,7 +871,8 @@ class ImageNet(SequenceDataset):
 
     # def train_dataloader(self, train_resolution, eval_resolutions, **kwargs):
     #     """ The train dataloader """
-    #     return (self._data_loader(self.dataset_train, shuffle=True, mixup=self.mixup_fn, **kwargs))
+    # return (self._data_loader(self.dataset_train, shuffle=True, mixup=self.mixup_fn,
+    # **kwargs))
 
     def train_dataloader(self, **kwargs):
         """The train dataloader"""
@@ -923,14 +938,16 @@ class ImageNet(SequenceDataset):
     def _data_loader(
         self, dataset, resolution, shuffle=False, mixup=None, sampler=None, **kwargs
     ):
-        # collate_fn = (lambda batch: mixup(*self.default_collate(batch))) if mixup is not None else self.default_collate
+        # collate_fn = (lambda batch: mixup(*self.default_collate(batch))) if mixup is not None
+        # else self.default_collate
         collate_fn = (
             (lambda batch: mixup(*self.collate_with_resolution(batch, resolution)))
             if mixup is not None
             else lambda batch: self.collate_with_resolution(batch, resolution)
         )
 
-        # hacked - can't pass this this arg to dataloader, but used to update the batch_size val / test
+        # hacked - can't pass this this arg to dataloader, but used to update the batch_size val
+        # / test
         kwargs.pop("batch_size_eval", None)
         kwargs.pop("batch_size_test", None)
 
@@ -947,7 +964,8 @@ class ImageNet(SequenceDataset):
         return *stuff, {"resolution": resolution}
 
     # def _data_loader(self, dataset, mixup=None, **kwargs):
-    #     collate_fn = (lambda batch: mixup(*self.default_collate(batch))) if mixup is not None else self.default_collate
+    # collate_fn = (lambda batch: mixup(*self.default_collate(batch))) if mixup is not None else
+    # self.default_collate
     #     return torch.utils.data.DataLoader(
     #         dataset, collate_fn=collate_fn, **kwargs
     #     )
@@ -1078,7 +1096,8 @@ class ImageNetP(ImageNet):
         )
 
         variants = os.listdir(self.dir_path)
-        # subvariants = {variant: os.listdir(os.path.join(self.dir_path, variant)) for variant in variants}
+        # subvariants = {variant: os.listdir(os.path.join(self.dir_path, variant)) for variant
+        # in variants}
 
         self.dataset_test = {
             f"{variant}": self.VideoFolder(

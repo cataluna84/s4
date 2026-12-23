@@ -15,8 +15,11 @@ class Orthogonal(Parametrization):
         """
         mode: "static" or a tuple such that:
                 mode[0] == "dynamic"
-                mode[1]: int, K, the number of steps after which we should change the basis of the dyn triv
-                mode[2]: int, M, the number of changes of basis after which we should project back onto the manifold the basis. This is particularly helpful for small values of K.
+                mode[1]: int, K, the number of steps after which we should change the basis of
+                the dyn triv
+                mode[2]: int, M, the number of changes of basis after which we should project
+                back onto the manifold the basis. This is particularly helpful for small values
+                of K.
 
         param: A parametrization of in terms of skew-symmetyric matrices
         """

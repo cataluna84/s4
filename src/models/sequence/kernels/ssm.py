@@ -1,10 +1,15 @@
 """SSM convolution kernels.
 
-SSMKernelDPLR is the S4 kernel, implementing the 'diagonal plus low-rank' algorithm from the original S4 paper. This stores parameters A, B, C, dt, and calling it creates the SSM convolution kernel bar{K}.
+SSMKernelDPLR is the S4 kernel, implementing the 'diagonal plus low-rank' algorithm from the
+original S4 paper. This stores parameters A, B, C, dt, and calling it creates the SSM
+convolution kernel bar{K}.
 
-SSMKernelDense is a much simpler version included for illustration purposes. It has the same output, but uses the naive SSM algorithm which is much slower. This module is meant for testing and exposition, to understand what the SSM Kernel actually does.
+SSMKernelDense is a much simpler version included for illustration purposes. It has the same
+output, but uses the naive SSM algorithm which is much slower. This module is meant for testing
+and exposition, to understand what the SSM Kernel actually does.
 
-SSMKernelDiag is the S4D kernel, a simpler algorithm for computing the kernel for the case of diagonal state matrices A.
+SSMKernelDiag is the S4D kernel, a simpler algorithm for computing the kernel for the case of
+diagonal state matrices A.
 
 SSMKernel wraps these with common options and handles the initialization.
 """
@@ -38,7 +43,10 @@ try:
     )
 except:
     log.warning(
-        "CUDA extension for structured kernels (Cauchy and Vandermonde multiplication) not found. Install by going to extensions/kernels/ and running `python setup.py install`, for improved speed and memory efficiency. Note that the kernel changed for state-spaces 4.0 and must be recompiled."
+        "CUDA extension for structured kernels (Cauchy and Vandermonde multiplication) "
+        "not found. Install by going to extensions/kernels/ and running `python "
+        "setup.py install`, for improved speed and memory efficiency. Note that the "
+        "kernel changed for state-spaces 4.0 and must be recompiled."
     )
     has_cuda_extension = False
 
@@ -59,7 +67,8 @@ except ImportError:
     has_pykeops = False
     if not has_cuda_extension:
         log.warning(
-            "Falling back on slow Cauchy and Vandermonde kernel. Install at least one of pykeops or the CUDA extension for better speed and memory efficiency."
+            "Falling back on slow Cauchy and Vandermonde kernel. Install at least one "
+            "of pykeops or the CUDA extension for better speed and memory efficiency."
         )
 
 # Fallback versions
@@ -126,25 +135,34 @@ def param_transform(param, transform="none"):
 class SSMKernel(Kernel):
     """Parent class for different SSM parameterizations.
 
-    This class is abstract and only defines some initializations and flags that are common to all SSM variants.
+    This class is abstract and only defines some initializations and flags that are common to
+    all SSM variants.
     It is instantiated by subclasses SSMKernel{Dense,Real,Diag,DPLR}.
 
     Options:
-    d_state (N): State size (dimensionality of parameters A, B, C). Generally shouldn't need to be adjusted and doens't affect speed much for most kernels (e.g. S4, S4D).
+    d_state (N): State size (dimensionality of parameters A, B, C). Generally shouldn't need to
+        be adjusted and doens't affect speed much for most kernels (e.g. S4, S4D).
     deterministic: Use a deterministic initialization for dt, A, B, C.
-        Useful for debugging as well as constructing a simple exponential decay kernel (e.g. used in S4ND image->video inflation).
+        Useful for debugging as well as constructing a simple exponential decay kernel (e.g.
+        used in S4ND image->video inflation).
 
     dt_min, dt_max: min and max values for the step size dt
-    dt_tie: Keep dt tied across the N dimensions of the state. Although this theoretically makes more sense, models such as S5 and Mega have found slightly improvements by setting it to False.
-    dt_transform: Transform function for parameterization of dt (default 'softplus', used to be 'exp')
+    dt_tie: Keep dt tied across the N dimensions of the state. Although this theoretically makes
+        more sense, models such as S5 and Mega have found slightly improvements by setting it to
+        False.
+    dt_transform: Transform function for parameterization of dt (default 'softplus', used to be
+        'exp')
 
     rank: Rank of low-rank correction for DPLR mode. Needs to be increased for init "legt".
     n_ssm: Number of independent trainable (A, B) SSMs, e.g.
         `n_ssm=1` means all A/B parameters are tied across the H different instantiations of C.
         `n_ssm=None` means all H SSMs are completely independent.
-        Generally, changing this option can save parameters but doesn't affect performance or speed much.
+        Generally, changing this option can save parameters but doesn't affect performance or
+        speed much.
         This parameter must divide H.
-    init: Options for initialization of (A, B). For DPLR mode, recommendations are "legs", "fout", "hippo" (combination of both). For Diag mode, recommendations are "diag-inv", "diag-lin", "diag-legs", and "diag" (combination of diag-inv and diag-lin).
+    init: Options for initialization of (A, B). For DPLR mode, recommendations are "legs",
+        "fout", "hippo" (combination of both). For Diag mode, recommendations are "diag-inv",
+        "diag-lin", "diag-legs", and "diag" (combination of diag-inv and diag-lin).
     init_args: Extra arguments passed into initialization function (see dplr.py for options).
     """
 
@@ -277,7 +295,8 @@ class SSMKernel(Kernel):
         self.n_ssm = n_ssm if n_ssm is not None else self.H
         if measure is not None:
             log.warning(
-                "Warning: 'measure' option changed to 'init' and will be removed in a future version."
+                "Warning: 'measure' option changed to 'init' and will be removed in a "
+                "future version."
             )
             assert (
                 init is None
@@ -288,7 +307,8 @@ class SSMKernel(Kernel):
 
     @torch.no_grad()
     def forward_state(self, u, state):
-        """Forward the state through a sequence, i.e. computes the state after passing chunk through SSM
+        """Forward the state through a sequence, i.e. computes the state after passing chunk
+        through SSM
 
         This is a generic version of this functionality that works for SSMs.
         It is currently used by SSMKernelDense and SSMKernelDPLR.
@@ -416,7 +436,8 @@ class SSMKernelDense(SSMKernel):
     def forward(self, state=None, rate=1.0, L=None):
         if L is None:
             L = self.L
-        # This class shouldn't support the more advanced sampling and variable length functionalities, since it's just for testing
+        # This class shouldn't support the more advanced sampling and variable length
+        # functionalities, since it's just for testing
         # But the code from NPLR could be pasted here if desired
         # assert rate == 1.0 and L is not None
 
@@ -480,7 +501,10 @@ class SSMKernelDense(SSMKernel):
 
 
 class SSMKernelReal(SSMKernelDense):
-    """Dense and real version of SSMKernel (e.g. using original real-valued HiPPO matrices) for testing."""
+    """
+    Dense and real version of SSMKernel (e.g. using original real-valued HiPPO matrices) for
+    testing.
+    """
 
     def __init__(self, **kwargs):
         super().__init__(comp=False, **kwargs)
@@ -504,13 +528,15 @@ class SSMKernelDiag(SSMKernel):
         Parameterize the real/imag parts of the diagonal of A under this function.
     bandlimit: Mask high frequencies of the kernel (indices corresponding to
         diagonal elements with large imaginary part). Introduced in S4ND paper.
-    backend: ['cuda' | 'keops' | 'naive'] Options for Vandermonde/Cauchy kernel (in order of efficiency).
+    backend: ['cuda' | 'keops' | 'naive'] Options for Vandermonde/Cauchy kernel (in order of
+        efficiency).
     is_real : Real-valued SSM; can be interpreted as EMA.
     """
 
     def __init__(
         self,
-        disc: str = "zoh",  # Change to 'bilinear' to match S4, but should make little difference either way
+        # Change to 'bilinear' to match S4, but should make little difference either way
+        disc: str = "zoh",
         dt_fast: bool = False,
         real_transform: str = "exp",
         imag_transform: str = "none",
@@ -772,7 +798,10 @@ class SSMKernelDiag(SSMKernel):
 
 
 class SSMKernelDPLR(SSMKernelDiag):
-    """SSM kernel for diagonal + low rank (DPLR) state matrices, corresponding to the original S4 model."""
+    """
+    SSM kernel for diagonal + low rank (DPLR) state matrices, corresponding to the original S4
+    model.
+    """
 
     @torch.no_grad()
     def _setup_C(self, L):
@@ -788,7 +817,8 @@ class SSMKernelDPLR(SSMKernelDiag):
         elif L > self.l_kernel.item():  # 2*int(self.l_kernel) == L:
             if self.verbose:
                 log.info(
-                    f"S4: Doubling length from L = {self.l_kernel.item()} to {2*self.l_kernel.item()}"
+                    f"S4: Doubling length from L = {self.l_kernel.item()} to "
+                    f"{2*self.l_kernel.item()}"
                 )
             double_length = True
             L = self.l_kernel.item()  # Convenience for the math below
@@ -895,7 +925,8 @@ class SSMKernelDPLR(SSMKernelDiag):
             self._setup_C(self.l_max)
 
         # Handle sampling rate logic
-        # The idea is that this kernel's length (in continuous units) is self.l_kernel, while we are asked to provide a kernel of length L at (relative) frequency rate
+        # The idea is that this kernel's length (in continuous units) is self.l_kernel, while we
+        # are asked to provide a kernel of length L at (relative) frequency rate
         if L is None:
             L = round(self.l_kernel.item() / rate)
 
@@ -917,7 +948,8 @@ class SSMKernelDPLR(SSMKernelDiag):
             # Have to "unbilinear" the state to put it into the same "type" as B
             # Compute 1/dt * (I + dt/2 A) @ state
 
-            # Can do this without expanding (maybe minor speedup using conj symmetry in theory), but it's easier to read this way
+            # Can do this without expanding (maybe minor speedup using conj symmetry in theory),
+            # but it's easier to read this way
             s = _conj(state) if state.size(-1) == self.N else state  # (B H N)
             sA = s * _conj(A) - contract(  # (B H N)
                 "bhm, rhm, rhn -> bhn", s, _conj(Q), _conj(P)
@@ -1055,9 +1087,11 @@ class SSMKernelDPLR(SSMKernelDiag):
 
     def _step_state_linear(self, u=None, state=None):
         """
-        Version of the step function that has time O(N) instead of O(N^2) per step, which takes advantage of the DPLR form and bilinear discretization.
+        Version of the step function that has time O(N) instead of O(N^2) per step, which takes
+        advantage of the DPLR form and bilinear discretization.
 
-        Unfortunately, as currently implemented it's about 2x slower because it calls several sequential operations.
+        Unfortunately, as currently implemented it's about 2x slower because it calls several
+        sequential operations.
         Perhaps a fused CUDA kernel implementation would be much faster.
 
         u: (H) Input
@@ -1203,7 +1237,10 @@ class SSMKernelDPLR(SSMKernelDiag):
         return state
 
     def step(self, u, state):
-        """Must have called self._setup_step() and created state with self.default_state() before calling this."""
+        """
+        Must have called self._setup_step() and created state with self.default_state() before
+        calling this.
+        """
 
         if self._step_mode == "linear":
             new_state = self._step_state_linear(u, state)

@@ -199,9 +199,11 @@ class _Music:
             data[:truncated_len].reshape(-1, num_samples_per_slice), dtype=torch.float32
         )
 
-        # tensor = torch.zeros([len(data) // num_samples_per_slice, num_samples_per_slice], dtype=torch.float32)
+        # tensor = torch.zeros([len(data) // num_samples_per_slice, num_samples_per_slice],
+        # dtype=torch.float32)
         # for i in range(len(data) // num_samples_per_slice):
-        #     tensor[i] = torch.tensor(data[i * num_samples_per_slice : (i + 1) * num_samples_per_slice])
+        # tensor[i] = torch.tensor(data[i * num_samples_per_slice : (i + 1) *
+        # num_samples_per_slice])
         # return tensor
 
     def split_data(self, tensor, train_percentage):

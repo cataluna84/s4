@@ -1,4 +1,5 @@
-# Adapted from https://github.com/facebookresearch/mega/blob/ea355255149d38ffe16bf2c176d47c3864e8b05a/fairseq/modules/moving_average_gated_attention.py
+# Adapted from
+# https://github.com/facebookresearch/mega/blob/ea355255149d38ffe16bf2c176d47c3864e8b05a/fairseq/modules/moving_average_gated_attention.py
 # Copyright (c) Meta Platforms, Inc. and affiliates.
 # All rights reserved.
 
@@ -23,12 +24,16 @@ from src.models.sequence.kernels.fftconv import FFTConv
 class MegaBlock(nn.Module):
     """Block design from "Mega: Exponential Moving Average Gated Attention" paper.
 
-    This class is a consolidated version of the MovingAveragedGatedAttention and MegaEncoderLayer classes
-    from the official Mega code. They have been consolidated into one class, combining the EMA+Attention
-    module together with the feed-forward network (FFN) module, by composing primitives from this codebase.
+    This class is a consolidated version of the MovingAveragedGatedAttention and
+    MegaEncoderLayer classes
+    from the official Mega code. They have been consolidated into one class, combining the
+    EMA+Attention
+    module together with the feed-forward network (FFN) module, by composing primitives from
+    this codebase.
     This is meant to be a faithful adaptation of the original code, with the following changes:
     - Several variable names have been changed to be consistent with this codebase.
-    - Some annotations have been changed and added, referencing the original paper and code where possible.
+    - Some annotations have been changed and added, referencing the original paper and code
+        where possible.
     - The recurrent state implementation has been removed, which had a design pattern that departs
       too much from this codebase. An adaptation of this functionality may be added in the future.
 
@@ -63,7 +68,8 @@ class MegaBlock(nn.Module):
         mode="mega",
         # If mode='mega', use the official Mega MultiHeadEMA class verbatim
         # Otherwise, construct a convolution kernel from kernel.py and use a general SSM wrapper
-        # mode='ema' uses the same core kernel code from MultiHeadEMA, and should be exactly the same as mode='mega'
+        # mode='ema' uses the same core kernel code from MultiHeadEMA, and should be exactly the
+        # same as mode='mega'
         # mode='nplr' uses the S4 kernel
         # mode='diag' uses the S4D kernel, etc.
         **ssm_args,  # pass other keyword arguments to the SSM kernels
@@ -325,7 +331,8 @@ class MegaBlock(nn.Module):
                         padding_mask, "b (k c) -> b k c", c=self.l_chunk
                     )
 
-        # This is part of a workaround to get around fork/join parallelism not supporting Optional types.
+        # This is part of a workaround to get around fork/join parallelism not supporting
+        # Optional types.
         if padding_mask is not None and padding_mask.dim() == 0:
             padding_mask = None
 
@@ -363,12 +370,16 @@ class MegaBlock(nn.Module):
 
         if not need_weights:
             attn_weights = None
-        # Because this class expects to return a state, it's a little inconvenient to return attention weights.
+        # Because this class expects to return a state, it's a little inconvenient to return
+        # attention weights.
         # The official Mega code doesn't return it either.
         return out, _  # , attn_weights
 
     def extra_repr(self) -> str:
-        return "d_model={}, d_attin={}, d_attout={}, d_state={}, chunk={}, attn_act={}, prenorm={}".format(
+        return (
+            "d_model={}, d_attin={}, d_attout={}, d_state={}, chunk={}, attn_act={}, "
+            "prenorm={}"
+        ).format(
             self.d_model,
             self.d_attin,
             self.d_attout,
@@ -382,7 +393,8 @@ class MegaBlock(nn.Module):
 """
 EMA (Exponential Moving Average) module.
 
-Adapted from https://github.com/facebookresearch/mega/blob/ea355255149d38ffe16bf2c176d47c3864e8b05a/fairseq/modules/exponential_moving_average.py
+Adapted from
+https://github.com/facebookresearch/mega/blob/ea355255149d38ffe16bf2c176d47c3864e8b05a/fairseq/modules/exponential_moving_average.py
 """
 
 
@@ -504,7 +516,8 @@ class MultiHeadEMA(nn.Module):
         if padding_mask is not None:
             u = u * (1.0 - padding_mask.unsqueeze(1).type_as(u))
 
-        # assert not self.bidirectional or state is None, 'Bidirectional EMA does not support incremental state'
+        # assert not self.bidirectional or state is None, 'Bidirectional EMA does not support
+        # incremental state'
         if state is not None:
             raise NotImplementedError(
                 "MultiHeadEMA module does not support state passing in this repository."
@@ -546,7 +559,8 @@ class MultiHeadEMA(nn.Module):
 """
 Relative positional bias modules.
 
-From https://github.com/facebookresearch/mega/blob/ea355255149d38ffe16bf2c176d47c3864e8b05a/fairseq/modules/relative_positional_bias.py
+From
+https://github.com/facebookresearch/mega/blob/ea355255149d38ffe16bf2c176d47c3864e8b05a/fairseq/modules/relative_positional_bias.py
 """
 
 

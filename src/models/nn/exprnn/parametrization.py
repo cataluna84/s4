@@ -27,17 +27,22 @@ class Parametrization(nn.Module):
 
     It gives the parametrized matrix through the attribute `B`.
 
-    To use it, subclass it and implement the method `retraction` and the method `forward` (and optionally `project`). See the documentation in these methods for details.
+    To use it, subclass it and implement the method `retraction` and the method `forward` (and
+    optionally `project`). See the documentation in these methods for details.
 
-    You can find an example in the file `orthogonal.py` where we implement the Orthogonal class to optimize over the Stiefel manifold using an arbitrary retraction.
+    You can find an example in the file `orthogonal.py` where we implement the Orthogonal class
+    to optimize over the Stiefel manifold using an arbitrary retraction.
     """
 
     def __init__(self, A, base, mode):
         """
         mode: "static" or a tuple such that:
                 mode[0] == "dynamic"
-                mode[1]: int, K, the number of steps after which we should change the basis of the dyn triv
-                mode[2]: int, M, the number of changes of basis after which we should project back onto the manifold the basis. This is particularly helpful for small values of K.
+                mode[1]: int, K, the number of steps after which we should change the basis of
+                the dyn triv
+                mode[2]: int, M, the number of changes of basis after which we should project
+                back onto the manifold the basis. This is particularly helpful for small values
+                of K.
         """
         super(Parametrization, self).__init__()
         assert mode == "static" or (
@@ -112,7 +117,8 @@ class Parametrization(nn.Module):
         Notice that A will not always be in the tangent space of our manifold.
           For this reason, we first have to use A to parametrize the tangent space,
           and then compute the retraction.
-        When dealing with Lie groups, raw_A is always projected into the Lie algebra, as an optimization (cf. Section E in the paper).
+        When dealing with Lie groups, raw_A is always projected into the Lie algebra, as an
+        optimization (cf. Section E in the paper).
         """
         raise NotImplementedError
 

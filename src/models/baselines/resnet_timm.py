@@ -2,7 +2,8 @@
 
 This started as a copy of https://github.com/pytorch/vision 'resnet.py' (BSD-3-Clause) with
 additional dropout and dynamic global avg/max pool.
-ResNeXt, SE-ResNeXt, SENet, and MXNet Gluon stem/downsample variants, tiered stems added by Ross Wightman
+ResNeXt, SE-ResNeXt, SENet, and MXNet Gluon stem/downsample variants, tiered stems added by Ross
+Wightman
 Copyright 2019, Ross Wightman
 """
 import math
@@ -52,29 +53,47 @@ default_cfgs = {
     # ResNet and Wide ResNet
     "resnet18": _cfg(url="https://download.pytorch.org/models/resnet18-5c106cde.pth"),
     "resnet18d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/resnet18d_ra2-48a79e06.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/resnet18d_ra2-48a79e06.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
     ),
     "resnet34": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/resnet34-43635321.pth"
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/resnet34-43635321.pth"
+        )
     ),
     "resnet34d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/resnet34d_ra2-f8dcfcaf.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/resnet34d_ra2-f8dcfcaf.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
     ),
     "resnet26": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/resnet26-9aa10e23.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/resnet26-9aa10e23.pth"
+        ),
         interpolation="bicubic",
     ),
     "resnet26d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/resnet26d-69e92c46.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/resnet26d-69e92c46.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
     ),
     "resnet26t": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-attn-weights/resnet26t_256_ra2-6f6fa748.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-attn-weights/resnet26t_256_ra2-6f6fa748.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
         input_size=(3, 256, 256),
@@ -82,23 +101,35 @@ default_cfgs = {
         crop_pct=0.94,
     ),
     "resnet50": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rsb-weights/resnet50_a1_0-14fe96d1.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rsb-weights/resnet50_a1_0-14fe96d1.pth"
+        ),
         interpolation="bicubic",
         crop_pct=0.95,
     ),
     "resnet50d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/resnet50d_ra2-464e36ba.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/resnet50d_ra2-464e36ba.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
     ),
     "resnet50t": _cfg(url="", interpolation="bicubic", first_conv="conv1.0"),
     "resnet101": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rsb-weights/resnet101_a1h-36d3f2aa.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rsb-weights/resnet101_a1h-36d3f2aa.pth"
+        ),
         interpolation="bicubic",
         crop_pct=0.95,
     ),
     "resnet101d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/resnet101d_ra2-2803ffab.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/resnet101d_ra2-2803ffab.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
         input_size=(3, 256, 256),
@@ -107,12 +138,18 @@ default_cfgs = {
         test_input_size=(3, 320, 320),
     ),
     "resnet152": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rsb-weights/resnet152_a1h-dc400468.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rsb-weights/resnet152_a1h-dc400468.pth"
+        ),
         interpolation="bicubic",
         crop_pct=0.95,
     ),
     "resnet152d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/resnet152d_ra2-5cac0439.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/resnet152d_ra2-5cac0439.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
         input_size=(3, 256, 256),
@@ -122,7 +159,10 @@ default_cfgs = {
     ),
     "resnet200": _cfg(url="", interpolation="bicubic"),
     "resnet200d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/resnet200d_ra2-bdba9bf9.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/resnet200d_ra2-bdba9bf9.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
         input_size=(3, 256, 256),
@@ -143,7 +183,10 @@ default_cfgs = {
         url="https://download.pytorch.org/models/resnet152-b121ed2d.pth"
     ),
     "wide_resnet50_2": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/wide_resnet50_racm-8234f177.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/wide_resnet50_racm-8234f177.pth"
+        ),
         interpolation="bicubic",
     ),
     "wide_resnet101_2": _cfg(
@@ -151,18 +194,27 @@ default_cfgs = {
     ),
     # ResNets w/ alternative norm layers
     "resnet50_gn": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rsb-weights/resnet50_gn_a1h2-8fe6c4d0.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rsb-weights/resnet50_gn_a1h2-8fe6c4d0.pth"
+        ),
         crop_pct=0.94,
         interpolation="bicubic",
     ),
     # ResNeXt
     "resnext50_32x4d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rsb-weights/resnext50_32x4d_a1h-0146ab0a.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rsb-weights/resnext50_32x4d_a1h-0146ab0a.pth"
+        ),
         interpolation="bicubic",
         crop_pct=0.95,
     ),
     "resnext50d_32x4d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/resnext50d_32x4d-103e99f8.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/resnext50d_32x4d-103e99f8.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
     ),
@@ -171,7 +223,10 @@ default_cfgs = {
         url="https://download.pytorch.org/models/resnext101_32x8d-8ba56ff5.pth"
     ),
     "resnext101_64x4d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-tpu-weights/resnext101_64x4d_c-0d0e0cc0.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-tpu-weights/resnext101_64x4d_c-0d0e0cc0.pth"
+        ),
         interpolation="bicubic",
         crop_pct=1.0,
         test_input_size=(3, 288, 288),
@@ -194,58 +249,102 @@ default_cfgs = {
     "ig_resnext101_32x48d": _cfg(
         url="https://download.pytorch.org/models/ig_resnext101_32x48-3e41cc8a.pth"
     ),
-    #  Semi-Supervised ResNe*t models from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models
+    # Semi-Supervised ResNe*t models from
+    # https://github.com/facebookresearch/semi-supervised-ImageNet1K-models
     #  Please note the CC-BY-NC 4.0 license on theses weights, non-commercial use only.
     "ssl_resnet18": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_supervised_resnet18-d92f0530.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_supervised_resnet18-d92f0530.pth"
+        )
     ),
     "ssl_resnet50": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_supervised_resnet50-08389792.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_supervised_resnet50-08389792.pth"
+        )
     ),
     "ssl_resnext50_32x4d": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_supervised_resnext50_32x4-ddb3e555.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_supervised_resnext50_32x4-ddb3e555.pth"
+        )
     ),
     "ssl_resnext101_32x4d": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_supervised_resnext101_32x4-dc43570a.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_supervised_resnext101_32x4-dc43570a.pth"
+        )
     ),
     "ssl_resnext101_32x8d": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_supervised_resnext101_32x8-2cfe2f8b.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_supervised_resnext101_32x8-2cfe2f8b.pth"
+        )
     ),
     "ssl_resnext101_32x16d": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_supervised_resnext101_32x16-15fffa57.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_supervised_resnext101_32x16-15fffa57.pth"
+        )
     ),
-    #  Semi-Weakly Supervised ResNe*t models from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models
+    # Semi-Weakly Supervised ResNe*t models from
+    # https://github.com/facebookresearch/semi-supervised-ImageNet1K-models
     #  Please note the CC-BY-NC 4.0 license on theses weights, non-commercial use only.
     "swsl_resnet18": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_weakly_supervised_resnet18-118f1556.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_weakly_supervised_resnet18-118f1556.pth"
+        )
     ),
     "swsl_resnet50": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_weakly_supervised_resnet50-16a12f1b.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_weakly_supervised_resnet50-16a12f1b.pth"
+        )
     ),
     "swsl_resnext50_32x4d": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_weakly_supervised_resnext50_32x4-72679e44.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_weakly_supervised_resnext50_32x4-72679e44.pth"
+        )
     ),
     "swsl_resnext101_32x4d": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_weakly_supervised_resnext101_32x4-3f87e46b.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_weakly_supervised_resnext101_32x4-3f87e46b.pth"
+        )
     ),
     "swsl_resnext101_32x8d": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_weakly_supervised_resnext101_32x8-b4712904.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_weakly_supervised_resnext101_32x8-b4712904.pth"
+        )
     ),
     "swsl_resnext101_32x16d": _cfg(
-        url="https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/semi_weakly_supervised_resnext101_32x16-f3559a9c.pth"
+        url=(
+            "https://dl.fbaipublicfiles.com/semiweaksupervision/model_files/"
+            "semi_weakly_supervised_resnext101_32x16-f3559a9c.pth"
+        )
     ),
     #  Squeeze-Excitation ResNets, to eventually replace the models in senet.py
     "seresnet18": _cfg(url="", interpolation="bicubic"),
     "seresnet34": _cfg(url="", interpolation="bicubic"),
     "seresnet50": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/seresnet50_ra_224-8efdb4bb.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/seresnet50_ra_224-8efdb4bb.pth"
+        ),
         interpolation="bicubic",
     ),
     "seresnet50t": _cfg(url="", interpolation="bicubic", first_conv="conv1.0"),
     "seresnet101": _cfg(url="", interpolation="bicubic"),
     "seresnet152": _cfg(url="", interpolation="bicubic"),
     "seresnet152d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/seresnet152d_ra2-04464dd2.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/seresnet152d_ra2-04464dd2.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
         input_size=(3, 256, 256),
@@ -271,22 +370,34 @@ default_cfgs = {
     ),
     #  Squeeze-Excitation ResNeXts, to eventually replace the models in senet.py
     "seresnext26d_32x4d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/seresnext26d_32x4d-80fa48a3.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/seresnext26d_32x4d-80fa48a3.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
     ),
     "seresnext26t_32x4d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/seresnext26tn_32x4d-569cb627.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/seresnext26tn_32x4d-569cb627.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
     ),
     "seresnext50_32x4d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/seresnext50_32x4d_racm-a304a460.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/seresnext50_32x4d_racm-a304a460.pth"
+        ),
         interpolation="bicubic",
     ),
     "seresnext101_32x4d": _cfg(url="", interpolation="bicubic"),
     "seresnext101_32x8d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-tpu-weights/seresnext101_32x8d_ah-e6bc4c0a.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-tpu-weights/seresnext101_32x8d_ah-e6bc4c0a.pth"
+        ),
         interpolation="bicubic",
         test_input_size=(3, 288, 288),
         crop_pct=1.0,
@@ -294,7 +405,10 @@ default_cfgs = {
     "senet154": _cfg(url="", interpolation="bicubic", first_conv="conv1.0"),
     # Efficient Channel Attention ResNets
     "ecaresnet26t": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/ecaresnet26t_ra2-46609757.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/ecaresnet26t_ra2-46609757.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
         input_size=(3, 256, 256),
@@ -303,21 +417,33 @@ default_cfgs = {
         test_input_size=(3, 320, 320),
     ),
     "ecaresnetlight": _cfg(
-        url="https://imvl-automl-sh.oss-cn-shanghai.aliyuncs.com/darts/hyperml/hyperml/job_45402/outputs/ECAResNetLight_4f34b35b.pth",
+        url=(
+            "https://imvl-automl-sh.oss-cn-shanghai.aliyuncs.com/darts/hyperml/hyperml/"
+            "job_45402/outputs/ECAResNetLight_4f34b35b.pth"
+        ),
         interpolation="bicubic",
     ),
     "ecaresnet50d": _cfg(
-        url="https://imvl-automl-sh.oss-cn-shanghai.aliyuncs.com/darts/hyperml/hyperml/job_45402/outputs/ECAResNet50D_833caf58.pth",
+        url=(
+            "https://imvl-automl-sh.oss-cn-shanghai.aliyuncs.com/darts/hyperml/hyperml/"
+            "job_45402/outputs/ECAResNet50D_833caf58.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
     ),
     "ecaresnet50d_pruned": _cfg(
-        url="https://imvl-automl-sh.oss-cn-shanghai.aliyuncs.com/darts/hyperml/hyperml/job_45899/outputs/ECAResNet50D_P_9c67f710.pth",
+        url=(
+            "https://imvl-automl-sh.oss-cn-shanghai.aliyuncs.com/darts/hyperml/hyperml/"
+            "job_45899/outputs/ECAResNet50D_P_9c67f710.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
     ),
     "ecaresnet50t": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/ecaresnet50t_ra2-f7ac63c4.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/ecaresnet50t_ra2-f7ac63c4.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
         input_size=(3, 256, 256),
@@ -326,12 +452,18 @@ default_cfgs = {
         test_input_size=(3, 320, 320),
     ),
     "ecaresnet101d": _cfg(
-        url="https://imvl-automl-sh.oss-cn-shanghai.aliyuncs.com/darts/hyperml/hyperml/job_45402/outputs/ECAResNet101D_281c5844.pth",
+        url=(
+            "https://imvl-automl-sh.oss-cn-shanghai.aliyuncs.com/darts/hyperml/hyperml/"
+            "job_45402/outputs/ECAResNet101D_281c5844.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
     ),
     "ecaresnet101d_pruned": _cfg(
-        url="https://imvl-automl-sh.oss-cn-shanghai.aliyuncs.com/darts/hyperml/hyperml/job_45610/outputs/ECAResNet101D_P_75a3370e.pth",
+        url=(
+            "https://imvl-automl-sh.oss-cn-shanghai.aliyuncs.com/darts/hyperml/hyperml/"
+            "job_45610/outputs/ECAResNet101D_P_75a3370e.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
     ),
@@ -344,7 +476,10 @@ default_cfgs = {
         pool_size=(8, 8),
     ),
     "ecaresnet269d": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/ecaresnet269d_320_ra2-7baa55cb.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/ecaresnet269d_320_ra2-7baa55cb.pth"
+        ),
         interpolation="bicubic",
         first_conv="conv1.0",
         input_size=(3, 320, 320),
@@ -358,7 +493,10 @@ default_cfgs = {
     # ResNets with anti-aliasing blur pool
     "resnetblur18": _cfg(interpolation="bicubic"),
     "resnetblur50": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/resnetblur50-84f4748f.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/resnetblur50-84f4748f.pth"
+        ),
         interpolation="bicubic",
     ),
     "resnetblur50d": _cfg(url="", interpolation="bicubic", first_conv="conv1.0"),
@@ -368,7 +506,10 @@ default_cfgs = {
     "seresnetaa50d": _cfg(url="", interpolation="bicubic", first_conv="conv1.0"),
     # ResNet-RS models
     "resnetrs50": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rs-weights/resnetrs50_ema-6b53758b.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rs-weights/resnetrs50_ema-6b53758b.pth"
+        ),
         input_size=(3, 160, 160),
         pool_size=(5, 5),
         crop_pct=0.91,
@@ -377,7 +518,10 @@ default_cfgs = {
         first_conv="conv1.0",
     ),
     "resnetrs101": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rs-weights/resnetrs101_i192_ema-1509bbf6.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rs-weights/resnetrs101_i192_ema-1509bbf6.pth"
+        ),
         input_size=(3, 192, 192),
         pool_size=(6, 6),
         crop_pct=0.94,
@@ -386,7 +530,10 @@ default_cfgs = {
         first_conv="conv1.0",
     ),
     "resnetrs152": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rs-weights/resnetrs152_i256_ema-a9aff7f9.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rs-weights/resnetrs152_i256_ema-a9aff7f9.pth"
+        ),
         input_size=(3, 256, 256),
         pool_size=(8, 8),
         crop_pct=1.0,
@@ -395,7 +542,10 @@ default_cfgs = {
         first_conv="conv1.0",
     ),
     "resnetrs200": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-tpu-weights/resnetrs200_c-6b698b88.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-tpu-weights/resnetrs200_c-6b698b88.pth"
+        ),
         input_size=(3, 256, 256),
         pool_size=(8, 8),
         crop_pct=1.0,
@@ -404,7 +554,10 @@ default_cfgs = {
         first_conv="conv1.0",
     ),
     "resnetrs270": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rs-weights/resnetrs270_ema-b40e674c.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rs-weights/resnetrs270_ema-b40e674c.pth"
+        ),
         input_size=(3, 256, 256),
         pool_size=(8, 8),
         crop_pct=1.0,
@@ -413,7 +566,10 @@ default_cfgs = {
         first_conv="conv1.0",
     ),
     "resnetrs350": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rs-weights/resnetrs350_i256_ema-5a1aa8f1.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rs-weights/resnetrs350_i256_ema-5a1aa8f1.pth"
+        ),
         input_size=(3, 288, 288),
         pool_size=(9, 9),
         crop_pct=1.0,
@@ -422,7 +578,10 @@ default_cfgs = {
         first_conv="conv1.0",
     ),
     "resnetrs420": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-rs-weights/resnetrs420_ema-972dee69.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-rs-weights/resnetrs420_ema-972dee69.pth"
+        ),
         input_size=(3, 320, 320),
         pool_size=(10, 10),
         crop_pct=1.0,
@@ -789,11 +948,15 @@ class ResNet(nn.Module):
     This class implements all variants of ResNet, ResNeXt, SE-ResNeXt, and SENet that
       * have > 1 stride in the 3x3 conv layer of bottleneck
       * have conv-bn-act ordering
-    This ResNet impl supports a number of stem and downsample options based on the v1c, v1d, v1e, and v1s
-    variants included in the MXNet Gluon ResNetV1b model. The C and D variants are also discussed in the
-    'Bag of Tricks' paper: https://arxiv.org/pdf/1812.01187. The B variant is equivalent to torchvision default.
+    This ResNet impl supports a number of stem and downsample options based on the v1c, v1d,
+    v1e, and v1s
+    variants included in the MXNet Gluon ResNetV1b model. The C and D variants are also
+    discussed in the
+    'Bag of Tricks' paper: https://arxiv.org/pdf/1812.01187. The B variant is equivalent to
+    torchvision default.
     ResNet variants (the same modifications can be used in SE/ResNeXt models as well):
-      * normal, b - 7x7 stem, stem_width = 64, same as torchvision ResNet, NVIDIA ResNet 'v1.5', Gluon v1b
+      * normal, b - 7x7 stem, stem_width = 64, same as torchvision ResNet, NVIDIA ResNet 'v1.5',
+      Gluon v1b
       * c - 3 layer deep 3x3 stem, stem_width = 32 (32, 32, 64)
       * d - 3 layer deep 3x3 stem, stem_width = 32 (32, 32, 64), average pool in downsample
       * e - 3 layer deep 3x3 stem, stem_width = 64 (64, 64, 128), average pool in downsample
@@ -807,7 +970,8 @@ class ResNet(nn.Module):
       * normal - 7x7 stem, stem_width = 64
       * same c, d, e, s variants as ResNet can be enabled
     SENet-154 - 3 layer deep 3x3 stem (same as v1c-v1s), stem_width = 64, cardinality=64,
-        reduction by 2 on width of first bottleneck convolution, 3x3 downsample convs after first block
+        reduction by 2 on width of first bottleneck convolution, 3x3 downsample convs after
+        first block
     Parameters
     ----------
     block : Block, class for the residual block. Options are BasicBlockGl, BottleneckGl.
@@ -817,17 +981,22 @@ class ResNet(nn.Module):
     output_stride : int, default 32, output stride of the network, 32, 16, or 8.
     global_pool : str, Global pooling type. One of 'avg', 'max', 'avgmax', 'catavgmax'
     cardinality : int, default 1, number of convolution groups for 3x3 conv in Bottleneck.
-    base_width : int, default 64, factor determining bottleneck channels. `planes * base_width / 64 * cardinality`
+    base_width : int, default 64, factor determining bottleneck channels. `planes * base_width /
+    64 * cardinality`
     stem_width : int, default 64, number of channels in stem convolutions
     stem_type : str, default ''
         The type of stem:
           * '', default - a single 7x7 conv with a width of stem_width
           * 'deep' - three 3x3 convolution layers of widths stem_width, stem_width, stem_width * 2
-          * 'deep_tiered' - three 3x3 conv layers of widths stem_width//4 * 3, stem_width, stem_width * 2
+          * 'deep_tiered' - three 3x3 conv layers of widths stem_width//4 * 3, stem_width,
+          stem_width * 2
     block_reduce_first : int, default 1
-        Reduction factor for first convolution output width of residual blocks, 1 for all archs except senets, where 2
-    down_kernel_size : int, default 1, kernel size of residual block downsample path, 1x1 for most, 3x3 for senets
-    avg_down : bool, default False, use average pooling for projection skip connection between stages/downsample.
+        Reduction factor for first convolution output width of residual blocks, 1 for all archs
+        except senets, where 2
+    down_kernel_size : int, default 1, kernel size of residual block downsample path, 1x1 for
+    most, 3x3 for senets
+    avg_down : bool, default False, use average pooling for projection skip connection between
+    stages/downsample.
     act_layer : nn.Module, activation layer
     norm_layer : nn.Module, normalization layer
     aa_layer : nn.Module, anti-aliasing layer
@@ -1009,7 +1178,8 @@ class ResNet(nn.Module):
 
         # not available on timm 0.5.4 (stable)
         # if self.grad_checkpointing and not torch.jit.is_scripting():
-        #     x = checkpoint_seq([self.layer1, self.layer2, self.layer3, self.layer4], x, flatten=True)
+        # x = checkpoint_seq([self.layer1, self.layer2, self.layer3, self.layer4], x,
+        # flatten=True)
         # else:
         x = self.layer1(x)
         x = self.layer2(x)
@@ -1384,8 +1554,10 @@ def ig_resnext101_32x48d(pretrained=True, **kwargs):
 
 @register_model
 def ssl_resnet18(pretrained=True, **kwargs):
-    """Constructs a semi-supervised ResNet-18 model pre-trained on YFCC100M dataset and finetuned on ImageNet
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    """Constructs a semi-supervised ResNet-18 model pre-trained on YFCC100M dataset and
+    finetuned on ImageNet
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(block=BasicBlock, layers=[2, 2, 2, 2], **kwargs)
@@ -1394,8 +1566,10 @@ def ssl_resnet18(pretrained=True, **kwargs):
 
 @register_model
 def ssl_resnet50(pretrained=True, **kwargs):
-    """Constructs a semi-supervised ResNet-50 model pre-trained on YFCC100M dataset and finetuned on ImageNet
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    """Constructs a semi-supervised ResNet-50 model pre-trained on YFCC100M dataset and
+    finetuned on ImageNet
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(block=Bottleneck, layers=[3, 4, 6, 3], **kwargs)
@@ -1404,8 +1578,10 @@ def ssl_resnet50(pretrained=True, **kwargs):
 
 @register_model
 def ssl_resnext50_32x4d(pretrained=True, **kwargs):
-    """Constructs a semi-supervised ResNeXt-50 32x4 model pre-trained on YFCC100M dataset and finetuned on ImageNet
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    """Constructs a semi-supervised ResNeXt-50 32x4 model pre-trained on YFCC100M dataset and
+    finetuned on ImageNet
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(
@@ -1416,8 +1592,10 @@ def ssl_resnext50_32x4d(pretrained=True, **kwargs):
 
 @register_model
 def ssl_resnext101_32x4d(pretrained=True, **kwargs):
-    """Constructs a semi-supervised ResNeXt-101 32x4 model pre-trained on YFCC100M dataset and finetuned on ImageNet
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    """Constructs a semi-supervised ResNeXt-101 32x4 model pre-trained on YFCC100M dataset and
+    finetuned on ImageNet
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(
@@ -1428,8 +1606,10 @@ def ssl_resnext101_32x4d(pretrained=True, **kwargs):
 
 @register_model
 def ssl_resnext101_32x8d(pretrained=True, **kwargs):
-    """Constructs a semi-supervised ResNeXt-101 32x8 model pre-trained on YFCC100M dataset and finetuned on ImageNet
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    """Constructs a semi-supervised ResNeXt-101 32x8 model pre-trained on YFCC100M dataset and
+    finetuned on ImageNet
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(
@@ -1440,8 +1620,10 @@ def ssl_resnext101_32x8d(pretrained=True, **kwargs):
 
 @register_model
 def ssl_resnext101_32x16d(pretrained=True, **kwargs):
-    """Constructs a semi-supervised ResNeXt-101 32x16 model pre-trained on YFCC100M dataset and finetuned on ImageNet
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    """Constructs a semi-supervised ResNeXt-101 32x16 model pre-trained on YFCC100M dataset and
+    finetuned on ImageNet
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(
@@ -1454,7 +1636,8 @@ def ssl_resnext101_32x16d(pretrained=True, **kwargs):
 def swsl_resnet18(pretrained=True, **kwargs):
     """Constructs a semi-weakly supervised Resnet-18 model pre-trained on 1B weakly supervised
     image dataset and finetuned on ImageNet.
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(block=BasicBlock, layers=[2, 2, 2, 2], **kwargs)
@@ -1465,7 +1648,8 @@ def swsl_resnet18(pretrained=True, **kwargs):
 def swsl_resnet50(pretrained=True, **kwargs):
     """Constructs a semi-weakly supervised ResNet-50 model pre-trained on 1B weakly supervised
     image dataset and finetuned on ImageNet.
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(block=Bottleneck, layers=[3, 4, 6, 3], **kwargs)
@@ -1476,7 +1660,8 @@ def swsl_resnet50(pretrained=True, **kwargs):
 def swsl_resnext50_32x4d(pretrained=True, **kwargs):
     """Constructs a semi-weakly supervised ResNeXt-50 32x4 model pre-trained on 1B weakly supervised
     image dataset and finetuned on ImageNet.
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(
@@ -1487,9 +1672,11 @@ def swsl_resnext50_32x4d(pretrained=True, **kwargs):
 
 @register_model
 def swsl_resnext101_32x4d(pretrained=True, **kwargs):
-    """Constructs a semi-weakly supervised ResNeXt-101 32x4 model pre-trained on 1B weakly supervised
+    """Constructs a semi-weakly supervised ResNeXt-101 32x4 model pre-trained on 1B weakly
+    supervised
     image dataset and finetuned on ImageNet.
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(
@@ -1500,9 +1687,11 @@ def swsl_resnext101_32x4d(pretrained=True, **kwargs):
 
 @register_model
 def swsl_resnext101_32x8d(pretrained=True, **kwargs):
-    """Constructs a semi-weakly supervised ResNeXt-101 32x8 model pre-trained on 1B weakly supervised
+    """Constructs a semi-weakly supervised ResNeXt-101 32x8 model pre-trained on 1B weakly
+    supervised
     image dataset and finetuned on ImageNet.
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(
@@ -1513,9 +1702,11 @@ def swsl_resnext101_32x8d(pretrained=True, **kwargs):
 
 @register_model
 def swsl_resnext101_32x16d(pretrained=True, **kwargs):
-    """Constructs a semi-weakly supervised ResNeXt-101 32x16 model pre-trained on 1B weakly supervised
+    """Constructs a semi-weakly supervised ResNeXt-101 32x16 model pre-trained on 1B weakly
+    supervised
     image dataset and finetuned on ImageNet.
-    `"Billion-scale Semi-Supervised Learning for Image Classification" <https://arxiv.org/abs/1905.00546>`_
+    `"Billion-scale Semi-Supervised Learning for Image Classification"
+    <https://arxiv.org/abs/1905.00546>`_
     Weights from https://github.com/facebookresearch/semi-supervised-ImageNet1K-models/
     """
     model_args = dict(
@@ -1527,7 +1718,8 @@ def swsl_resnext101_32x16d(pretrained=True, **kwargs):
 @register_model
 def ecaresnet26t(pretrained=False, **kwargs):
     """Constructs an ECA-ResNeXt-26-T model.
-    This is technically a 28 layer ResNet, like a 'D' bag-of-tricks model but with tiered 24, 32, 64 channels
+    This is technically a 28 layer ResNet, like a 'D' bag-of-tricks model but with tiered 24,
+    32, 64 channels
     in the deep stem and ECA attn.
     """
     model_args = dict(
@@ -1561,7 +1753,8 @@ def ecaresnet50d(pretrained=False, **kwargs):
 def resnetrs50(pretrained=False, **kwargs):
     """Constructs a ResNet-RS-50 model.
     Paper: Revisiting ResNets - https://arxiv.org/abs/2103.07579
-    Pretrained weights from https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
+    Pretrained weights from
+    https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
     """
     attn_layer = partial(get_attn("se"), rd_ratio=0.25)
     model_args = dict(
@@ -1581,7 +1774,8 @@ def resnetrs50(pretrained=False, **kwargs):
 def resnetrs101(pretrained=False, **kwargs):
     """Constructs a ResNet-RS-101 model.
     Paper: Revisiting ResNets - https://arxiv.org/abs/2103.07579
-    Pretrained weights from https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
+    Pretrained weights from
+    https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
     """
     attn_layer = partial(get_attn("se"), rd_ratio=0.25)
     model_args = dict(
@@ -1601,7 +1795,8 @@ def resnetrs101(pretrained=False, **kwargs):
 def resnetrs152(pretrained=False, **kwargs):
     """Constructs a ResNet-RS-152 model.
     Paper: Revisiting ResNets - https://arxiv.org/abs/2103.07579
-    Pretrained weights from https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
+    Pretrained weights from
+    https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
     """
     attn_layer = partial(get_attn("se"), rd_ratio=0.25)
     model_args = dict(
@@ -1621,7 +1816,8 @@ def resnetrs152(pretrained=False, **kwargs):
 def resnetrs200(pretrained=False, **kwargs):
     """Constructs a ResNet-RS-200 model.
     Paper: Revisiting ResNets - https://arxiv.org/abs/2103.07579
-    Pretrained weights from https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
+    Pretrained weights from
+    https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
     """
     attn_layer = partial(get_attn("se"), rd_ratio=0.25)
     model_args = dict(
@@ -1641,7 +1837,8 @@ def resnetrs200(pretrained=False, **kwargs):
 def resnetrs270(pretrained=False, **kwargs):
     """Constructs a ResNet-RS-270 model.
     Paper: Revisiting ResNets - https://arxiv.org/abs/2103.07579
-    Pretrained weights from https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
+    Pretrained weights from
+    https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
     """
     attn_layer = partial(get_attn("se"), rd_ratio=0.25)
     model_args = dict(
@@ -1661,7 +1858,8 @@ def resnetrs270(pretrained=False, **kwargs):
 def resnetrs350(pretrained=False, **kwargs):
     """Constructs a ResNet-RS-350 model.
     Paper: Revisiting ResNets - https://arxiv.org/abs/2103.07579
-    Pretrained weights from https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
+    Pretrained weights from
+    https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
     """
     attn_layer = partial(get_attn("se"), rd_ratio=0.25)
     model_args = dict(
@@ -1681,7 +1879,8 @@ def resnetrs350(pretrained=False, **kwargs):
 def resnetrs420(pretrained=False, **kwargs):
     """Constructs a ResNet-RS-420 model
     Paper: Revisiting ResNets - https://arxiv.org/abs/2103.07579
-    Pretrained weights from https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
+    Pretrained weights from
+    https://github.com/tensorflow/tpu/tree/bee9c4f6/models/official/resnet/resnet_rs
     """
     attn_layer = partial(get_attn("se"), rd_ratio=0.25)
     model_args = dict(
@@ -1717,7 +1916,8 @@ def ecaresnet50d_pruned(pretrained=False, **kwargs):
 @register_model
 def ecaresnet50t(pretrained=False, **kwargs):
     """Constructs an ECA-ResNet-50-T model.
-    Like a 'D' bag-of-tricks model but with tiered 24, 32, 64 channels in the deep stem and ECA attn.
+    Like a 'D' bag-of-tricks model but with tiered 24, 32, 64 channels in the deep stem and ECA
+    attn.
     """
     model_args = dict(
         block=Bottleneck,
@@ -1810,7 +2010,8 @@ def ecaresnet269d(pretrained=False, **kwargs):
 @register_model
 def ecaresnext26t_32x4d(pretrained=False, **kwargs):
     """Constructs an ECA-ResNeXt-26-T model.
-    This is technically a 28 layer ResNet, like a 'D' bag-of-tricks model but with tiered 24, 32, 64 channels
+    This is technically a 28 layer ResNet, like a 'D' bag-of-tricks model but with tiered 24,
+    32, 64 channels
     in the deep stem. This model replaces SE module with the ECA module
     """
     model_args = dict(
@@ -1830,7 +2031,8 @@ def ecaresnext26t_32x4d(pretrained=False, **kwargs):
 @register_model
 def ecaresnext50t_32x4d(pretrained=False, **kwargs):
     """Constructs an ECA-ResNeXt-50-T model.
-    This is technically a 28 layer ResNet, like a 'D' bag-of-tricks model but with tiered 24, 32, 64 channels
+    This is technically a 28 layer ResNet, like a 'D' bag-of-tricks model but with tiered 24,
+    32, 64 channels
     in the deep stem. This model replaces SE module with the ECA module
     """
     model_args = dict(
@@ -2077,7 +2279,8 @@ def seresnext26d_32x4d(pretrained=False, **kwargs):
 @register_model
 def seresnext26t_32x4d(pretrained=False, **kwargs):
     """Constructs a SE-ResNet-26-T model.
-    This is technically a 28 layer ResNet, like a 'D' bag-of-tricks model but with tiered 24, 32, 64 channels
+    This is technically a 28 layer ResNet, like a 'D' bag-of-tricks model but with tiered 24,
+    32, 64 channels
     in the deep stem.
     """
     model_args = dict(
@@ -2097,7 +2300,8 @@ def seresnext26t_32x4d(pretrained=False, **kwargs):
 @register_model
 def seresnext26tn_32x4d(pretrained=False, **kwargs):
     """Constructs a SE-ResNeXt-26-T model.
-    NOTE I deprecated previous 't' model defs and replaced 't' with 'tn', this was the only tn model of note
+    NOTE I deprecated previous 't' model defs and replaced 't' with 'tn', this was the only tn
+    model of note
     so keeping this def for backwards compat with any uses out there. Old 't' model is lost.
     """
     return seresnext26t_32x4d(pretrained=pretrained, **kwargs)

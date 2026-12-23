@@ -1,4 +1,8 @@
-"""Variants of the HiPPO-RNN that accept timestamped inputs and evolve according to the elapsed time between inputs. Used in original HiPPO paper for irregularly-sampled CharacterTrajectories experiments."""
+"""
+Variants of the HiPPO-RNN that accept timestamped inputs and evolve according to the elapsed
+time between inputs. Used in original HiPPO paper for irregularly-sampled CharacterTrajectories
+experiments.
+"""
 
 from functools import partial
 
@@ -96,7 +100,8 @@ class TimeMemoryCell(MemoryCell):
 class TimeLSICell(TimeMemoryCell):
     """A cell implementing "Linear Scale Invariant" dynamics: c' = Ac + Bf with timestamped inputs.
 
-    This class can handle the setting where there is timescale shift, even if the model does not know about it.
+    This class can handle the setting where there is timescale shift, even if the model does not
+    know about it.
     """
 
     name = "tlsi"
@@ -120,7 +125,8 @@ class TimeLSICell(TimeMemoryCell):
 class TimeLTICell(TimeMemoryCell):
     """A cell implementing Linear Time Invariant dynamics: c' = Ac + Bf with timestamped inputs.
 
-    Unlike HiPPO-LegS with timestamps, this class will not work if there is timescale shift that it does not know about.
+    Unlike HiPPO-LegS with timestamps, this class will not work if there is timescale shift that
+    it does not know about.
     However, unlike generic RNNs, it does work if it knows the sampling rate change.
     """
 

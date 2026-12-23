@@ -3,7 +3,7 @@ import math
 import numpy as np
 import torch
 
-### Bit reversal permutation
+# Bit reversal permutation
 
 
 def bitreversal_po2(n):

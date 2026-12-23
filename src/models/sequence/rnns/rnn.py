@@ -5,8 +5,10 @@ import src.utils as utils
 from src.models.sequence import SequenceModule
 from src.models.sequence.rnns.cells import CellBase
 
-# [21-09-12 AG]: We previously set up a way to register RNNCell classes, which gives them a "local" name
-# To convert this mapping from name to constructor, we use the fact that the str representation of a constructor is "<class '_target_'>"
+# [21-09-12 AG]: We previously set up a way to register RNNCell classes, which gives them a
+# "local" name
+# To convert this mapping from name to constructor, we use the fact that the str representation
+# of a constructor is "<class '_target_'>"
 # TODO should convert this to an explicit dictionary
 cell_registry = {name: str(target)[8:-2] for name, target in CellBase.registry.items()}
 
@@ -104,7 +106,8 @@ class PackedRNN(RNN):
         # )
         assert isinstance(inputs, nn.utils.rnn.PackedSequence)
 
-        # Similar implementation to https://github.com/pytorch/pytorch/blob/9e94e464535e768ad3444525aecd78893504811f/torch/nn/modules/rnn.py#L202
+        # Similar implementation to
+        # https://github.com/pytorch/pytorch/blob/9e94e464535e768ad3444525aecd78893504811f/torch/nn/modules/rnn.py#L202
         inputs, batch_sizes, sorted_indices, unsorted_indices = inputs
         max_batch_size = batch_sizes[0]
 
@@ -112,7 +115,8 @@ class PackedRNN(RNN):
         state = self.cell.default_state(max_batch_size, device=inputs.device)
         outputs = []
 
-        # Following implementation at https://github.com/pytorch/pytorch/blob/9e94e464535e768ad3444525aecd78893504811f/aten/src/ATen/native/RNN.cpp#L621
+        # Following implementation at
+        # https://github.com/pytorch/pytorch/blob/9e94e464535e768ad3444525aecd78893504811f/aten/src/ATen/native/RNN.cpp#L621
         # Batch sizes is a sequence of decreasing lengths, which are offsets
         # into a 1D list of inputs. At every step we slice out batch_size elements,
         # and possibly account for the decrease in the batch size since the last step,

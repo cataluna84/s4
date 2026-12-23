@@ -43,11 +43,17 @@ def _cfg(url="", **kwargs):
 default_cfgs = {
     # patch models (my experiments)
     "vit_small_patch16_224": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/vit_small_p16_224-15ec54c9.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-weights/vit_small_p16_224-15ec54c9.pth"
+        ),
     ),
     # patch models (weights ported from official Google JAX impl)
     "vit_base_patch16_224": _cfg(
-        url="https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-vitjx/jx_vit_base_p16_224-80ecf9dd.pth",
+        url=(
+            "https://github.com/rwightman/pytorch-image-models/releases/download/"
+            "v0.1-vitjx/jx_vit_base_p16_224-80ecf9dd.pth"
+        ),
         mean=(0.5, 0.5, 0.5),
         std=(0.5, 0.5, 0.5),
     ),
@@ -74,15 +80,17 @@ default_cfgs = {
 #         super().__init__()
 #         self.norm1 = norm_layer(dim)
 #         self.attn = AttentionSimple(
-#             dim, num_heads=num_heads, qkv_bias=qkv_bias, qk_scale=qk_scale, attn_drop=attn_drop, proj_drop=drop,
+# dim, num_heads=num_heads, qkv_bias=qkv_bias, qk_scale=qk_scale, attn_drop=attn_drop,
+# proj_drop=drop,
 #             linear_cfg=attnlinear_cfg)
 #         self.drop_path = StochasticDepth(drop_path, mode='row')
 #         self.norm2 = norm_layer(dim)
 #         mlp_hidden_dim = int(dim * mlp_ratio)
 #         if mlp_cfg is None:
-#             self.mlp = Mlp(in_features=dim, hidden_features=mlp_hidden_dim, act_layer=act_layer, drop=drop)
+# self.mlp = Mlp(in_features=dim, hidden_features=mlp_hidden_dim, act_layer=act_layer,
+# drop=drop)
 #         else:
-#             self.mlp = hydra.utils.instantiate(mlp_cfg, in_features=dim, hidden_features=mlp_hidden_dim,
+# self.mlp = hydra.utils.instantiate(mlp_cfg, in_features=dim, hidden_features=mlp_hidden_dim,
 #                                                act_layer=act_layer, drop=drop, _recursive_=False)
 
 #     def forward(self, x):
@@ -143,7 +151,8 @@ class VisionTransformer(SequenceModule):
             mlp_ratio (int): ratio of mlp hidden dim to embedding dim
             qkv_bias (bool): enable bias for qkv if True
             qk_scale (float): override default qk scale of head_dim ** -0.5 if set
-            representation_size (Optional[int]): enable and set representation layer (pre-logits) to this value if set
+            representation_size (Optional[int]): enable and set representation layer
+                (pre-logits) to this value if set
             distilled (bool): model includes a distillation token and head as in DeiT models
             dropout (float): dropout rate
             attn_drop_rate (float): attention dropout rate
@@ -195,8 +204,10 @@ class VisionTransformer(SequenceModule):
         ]  # stochastic depth decay rule
         # self.blocks = nn.Sequential(*[
         #     Block(
-        #         dim=d_model, num_heads=num_heads, mlp_ratio=mlp_ratio, qkv_bias=qkv_bias, qk_scale=qk_scale,
-        #         drop=drop_rate, attn_drop=attn_drop_rate, drop_path=dpr[i], norm_layer=norm_layer, act_layer=act_layer,
+        # dim=d_model, num_heads=num_heads, mlp_ratio=mlp_ratio, qkv_bias=qkv_bias,
+        # qk_scale=qk_scale,
+        # drop=drop_rate, attn_drop=attn_drop_rate, drop_path=dpr[i], norm_layer=norm_layer,
+        # act_layer=act_layer,
         #         attnlinear_cfg=attnlinear_cfg, mlp_cfg=mlp_cfg)
         #     for i in range(depth)
         # ])
@@ -333,7 +344,8 @@ class VisionTransformer(SequenceModule):
     #     self.num_classes = num_classes
     #     self.head = nn.Linear(self.d_model, num_classes) if num_classes > 0 else nn.Identity()
     #     if self.num_tokens == 2:
-    #         self.head_dist = nn.Linear(self.d_model, self.num_classes) if num_classes > 0 else nn.Identity()
+    # self.head_dist = nn.Linear(self.d_model, self.num_classes) if num_classes > 0 else
+    # nn.Identity()
 
     def forward_features(self, x):
         # TODO: move to encoder
@@ -485,7 +497,8 @@ def _create_vision_transformer(variant, pretrained=False, default_cfg=None, **kw
     repr_size = kwargs.pop("representation_size", None)
     if repr_size is not None and num_classes != default_num_classes:
         # Remove representation layer if fine-tuning. This may not always be the desired action,
-        # but I feel better than doing nothing by default for fine-tuning. Perhaps a better interface?
+        # but I feel better than doing nothing by default for fine-tuning. Perhaps a better
+        # interface?
         _logger.warning("Removing representation layer for fine-tuning.")
         repr_size = None
 
@@ -512,7 +525,8 @@ def _create_vision_transformer(variant, pretrained=False, default_cfg=None, **kw
 def vit_small_patch16_224(pretrained=False, **kwargs):
     """Tri's custom 'small' ViT model. d_model=768, depth=8, num_heads=8, mlp_ratio=3.
     NOTE:
-        * this differs from the DeiT based 'small' definitions with d_model=384, depth=12, num_heads=6
+        * this differs from the DeiT based 'small' definitions with d_model=384, depth=12,
+        num_heads=6
         * this model does not have a bias for QKV (unlike the official ViT and DeiT models)
     """
     print(kwargs)
@@ -531,7 +545,8 @@ def vit_small_patch16_224(pretrained=False, **kwargs):
         **kwargs,
     }
     if pretrained:
-        # NOTE my scale was wrong for original weights, leaving this here until I have better ones for this model
+        # NOTE my scale was wrong for original weights, leaving this here until I have better
+        # ones for this model
         model_kwargs.setdefault("qk_scale", 768**-0.5)
     model = _create_vision_transformer(
         "vit_small_patch16_224", pretrained=pretrained, **model_kwargs
@@ -541,7 +556,8 @@ def vit_small_patch16_224(pretrained=False, **kwargs):
 
 def vit_base_patch16_224(pretrained=False, **kwargs):
     """ViT-Base (ViT-B/16) from original paper (https://arxiv.org/abs/2010.11929).
-    ImageNet-1k weights fine-tuned from in21k @ 224x224, source https://github.com/google-research/vision_transformer.
+    ImageNet-1k weights fine-tuned from in21k @ 224x224, source
+    https://github.com/google-research/vision_transformer.
     """
     model_kwargs = dict(
         patch_size=16,

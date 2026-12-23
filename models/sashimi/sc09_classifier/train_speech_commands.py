@@ -88,7 +88,10 @@ parser.add_argument(
     "--lr-scheduler-patience",
     type=int,
     default=5,
-    help="lr scheduler plateau: Number of epochs with no improvement after which learning rate will be reduced",
+    help=(
+        "lr scheduler plateau: Number of epochs with no improvement after which "
+        "learning rate will be reduced"
+    ),
 )
 parser.add_argument(
     "--lr-scheduler-step-size",

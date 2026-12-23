@@ -57,7 +57,7 @@ def main(config: OmegaConf):
         model.load_state_dict(state_dict)
         model.eval()
 
-    ## Test single batch
+    # Test single batch
     debug = False
     if debug:
         val_dataloaders = model.val_dataloader()
@@ -75,7 +75,7 @@ def main(config: OmegaConf):
             loss = model.loss_val(x, y, *w)
             print("Single batch loss:", loss)
 
-    ## Use PL test to calculate final metrics
+    # Use PL test to calculate final metrics
     from train import create_trainer
 
     trainer = create_trainer(config)

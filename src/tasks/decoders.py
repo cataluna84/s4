@@ -169,7 +169,10 @@ class NDDecoder(Decoder):
 
 
 class StateDecoder(Decoder):
-    """Use the output state to decode (useful for stateful models such as RNNs or perhaps Transformer-XL if it gets implemented."""
+    """
+    Use the output state to decode (useful for stateful models such as RNNs or perhaps
+    Transformer-XL if it gets implemented.
+    """
 
     def __init__(self, d_model, state_to_tensor, d_output):
         super().__init__()
@@ -192,15 +195,17 @@ class RetrievalHead(nn.Module):
         else:
             raise NotImplementedError
 
-        if (
-            self.nli
-        ):  # Architecture from https://github.com/mlpen/Nystromformer/blob/6539b895fa5f798ea0509d19f336d4be787b5708/reorganized_code/LRA/model_wrapper.py#L74
+        if self.nli:
+            # Architecture from
+            # https://github.com/mlpen/Nystromformer/blob/6539b895fa5f798ea0509d19f336d4be787b5708/reorganized_code/LRA/model_wrapper.py#L74
             self.classifier = nn.Sequential(
                 nn.Linear(4 * d_input, d_model),
                 activation_fn,
                 nn.Linear(d_model, n_classes),
             )
-        else:  # Head from https://github.com/google-research/long-range-arena/blob/ad0ff01a5b3492ade621553a1caae383b347e0c1/lra_benchmarks/models/layers/common_layers.py#L232
+        else:
+            # Head from
+            # https://github.com/google-research/long-range-arena/blob/ad0ff01a5b3492ade621553a1caae383b347e0c1/lra_benchmarks/models/layers/common_layers.py#L232
             self.classifier = nn.Sequential(
                 nn.Linear(2 * d_input, d_model),
                 activation_fn,
@@ -226,7 +231,10 @@ class RetrievalHead(nn.Module):
 
 
 class RetrievalDecoder(Decoder):
-    """Combines the standard FeatureDecoder to extract a feature before passing through the RetrievalHead."""
+    """
+    Combines the standard FeatureDecoder to extract a feature before passing through the
+    RetrievalHead.
+    """
 
     def __init__(
         self,

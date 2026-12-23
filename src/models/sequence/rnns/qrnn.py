@@ -1,6 +1,10 @@
-"""Implements variant of HiPPO-RNN that doesn't feed the hidden and memory states into each other time-wise, instead using simpler linear recurrences in time and letting them interact depthwise.
+"""Implements variant of HiPPO-RNN that doesn't feed the hidden and memory states into each
+other time-wise, instead using simpler linear recurrences in time and letting them interact
+depthwise.
 
-[21-10-22] AG: This was old experimental code. It should still work (perhaps with some minimal modifications), but there is not much reason to use this now. This was the initial step toward "deep linear parallelizable" versions of the HiPPO RNN which culminated in LSSL and S3.
+[21-10-22] AG: This was old experimental code. It should still work (perhaps with some minimal
+modifications), but there is not much reason to use this now. This was the initial step toward
+"deep linear parallelizable" versions of the HiPPO RNN which culminated in LSSL and S3.
 """
 
 import numpy as np
@@ -42,7 +46,8 @@ class MemoryProjection(nn.Module):
         """
         inputs : (length, batch, size)
         output : (length, batch, size, order)
-        # TODO this puts the unsqueeze inside here rather than outside, should make RNN versions the same
+        # TODO this puts the unsqueeze inside here rather than outside, should make RNN versions
+        the same
         """
 
         # L, B, S = inputs.shape
@@ -95,7 +100,8 @@ class VariableMemoryProjection(nn.Module):
         inputs : (L, B, M)
         dt     : (L, B, M)
         output : (L, B, M, N) [length, batch, size, order]
-        # TODO this puts the input unsqueeze inside here rather than outside, should make RNN versions the same
+        # TODO this puts the input unsqueeze inside here rather than outside, should make RNN
+        versions the same
         """
 
         L, B, M = inputs.shape
@@ -109,11 +115,17 @@ class VariableMemoryProjection(nn.Module):
                 dt = torch.full((L, 1, 1), self.dt).to(inputs)  # fixed dt
 
         # Create transition matrices
-        # I = self.I[:, None, None, None, :].expand((self.order, L, B, M, self.order)) # (N, L, B, M, N)
+        # I = self.I[:, None, None, None, :].expand((self.order, L, B, M, self.order)) # (N, L,
+        # B, M, N)
         I = self.I[:, None, None, None, :].repeat((1, L, B, M, 1))  # (N, L, B, M, N)
         As = self.transition.bilinear(
-            dt, I, 0
-        )  # (N, L, B, M, N) # NOTE due to the broadcasting here, the ManualTransition actually swaps axes back for efficiency; can potential save if this axis reordering is too slow [probably not a bottleneck]
+            dt,
+            I,
+            0
+            # (N, L, B, M, N) # NOTE due to the broadcasting here, the ManualTransition actually
+            # swaps axes back for efficiency; can potential save if this axis reordering is too slow
+            # [probably not a bottleneck]
+        )
         As = As.permute((1, 2, 3, 0, 4))  # (L, B, M, N, N)
         # TODO this A might be transposed; should print to compare
         # print(As.shape)
@@ -157,7 +169,8 @@ class ToeplitzMemoryProjection(nn.Module):
         inputs : (L, B, M)
         dt     : (L, B, M)
         output : (L, B, M, N) [length, batch, size, order]
-        # TODO this puts the unsqueeze inside here rather than outside, should make RNN versions the same
+        # TODO this puts the unsqueeze inside here rather than outside, should make RNN versions
+        the same
         """
 
         L, B, M = inputs.shape

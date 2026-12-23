@@ -18,7 +18,8 @@ def embed_c2r(A):
     return rearrange(A, "m x n y -> (m x) (n y)")
 
 
-# TODO take in 'torch' option to return torch instead of numpy, and converts the shape of B from (N, 1) to (N)
+# TODO take in 'torch' option to return torch instead of numpy, and converts the shape of B from
+# (N, 1) to (N)
 # TODO remove tlagt
 def transition(measure, N, **measure_args):
     """A, B transition matrices for different measures.
@@ -249,7 +250,8 @@ def nplr(measure, N, rank=1, dtype=torch.float, diagonalize_precision=True, B_cl
     ) > 1e-5:  # if not torch.allclose(_A - _A[0,0]*torch.eye(N), torch.zeros(N, N), atol=1e-5):
         print("WARNING: HiPPO matrix not skew symmetric", err)
 
-    # Take advantage of identity + skew-symmetric form to calculate real and imaginary parts separately
+    # Take advantage of identity + skew-symmetric form to calculate real and imaginary parts
+    # separately
     # Imaginary part can use eigh instead of eig
     W_re = torch.mean(torch.diagonal(AP), -1, keepdim=True)
 
@@ -270,7 +272,8 @@ def nplr(measure, N, rank=1, dtype=torch.float, diagonalize_precision=True, B_cl
     V_sorted = V[:, idx]
 
     # There is an edge case when eigenvalues can be 0, which requires some machinery to handle
-    # We use a huge hack here: Assume only one pair is 0, and that it is the first row/column of A (only happens in Fourier case)
+    # We use a huge hack here: Assume only one pair is 0, and that it is the first row/column of
+    # A (only happens in Fourier case)
     V = V_sorted[:, : N // 2]
     W = W_sorted[: N // 2]  # Only keep negative imaginary components
     assert W[-2].abs() > 1e-4, "Only 1 zero eigenvalue allowed in diagonal part of A"

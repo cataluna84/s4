@@ -27,9 +27,10 @@ class DownSample(SequenceModule):
         if x is None:
             return None
         if self.stride > 1:
-            assert (
-                x.ndim == 3
-            ), "Downsampling with higher-dimensional inputs is currently not supported. It is recommended to use average or spectral pooling instead."
+            assert x.ndim == 3, (
+                "Downsampling with higher-dimensional inputs is currently not "
+                "supported. It is recommended to use average or spectral pooling instead."
+            )
             if self.transposed:
                 x = x[..., 0 :: self.stride]
             else:

@@ -17,13 +17,18 @@ class FFTConv(SequenceModule):
 
     d_model (H): Model dimension (in CNN terminology, this would be "channels").
     l_max (L): The maximum kernel length. Set l_max=None to always use a global kernel.
-    channels: Can be interpreted as a number of "heads"; the SSM is a map from a 1-dim to C-dim sequence. It's not recommended to change this; instead, increase d_model for larger models.
+    channels: Can be interpreted as a number of "heads"; the SSM is a map from a 1-dim to C-dim
+        sequence. It's not recommended to change this; instead, increase d_model for larger
+        models.
     bidirectional: If True, convolution kernel will be two-sided.
     activation: Activation after the full convolution.
     transposed, dropout, tie_dropout: More general model options, see SequenceModule.
-    mode: Which kernel algorithm to use. 'nplr' is the full S4 model; 'diag' is the simpler S4D. Other options can be found in the kernel registry.
+    mode: Which kernel algorithm to use. 'nplr' is the full S4 model; 'diag' is the simpler S4D.
+        Other options can be found in the kernel registry.
 
-    kernel_args: See the class .kernel.SSMKernel for the kernel constructor which accepts kernel_args. Relevant options that are worth considering and tuning include "mode", "init", "dt_min", "dt_max", "lr"
+    kernel_args: See the class .kernel.SSMKernel for the kernel constructor which accepts
+        kernel_args. Relevant options that are worth considering and tuning include "mode",
+        "init", "dt_min", "dt_max", "lr"
     """
 
     def __init__(
@@ -113,8 +118,10 @@ class FFTConv(SequenceModule):
         # Kernel dropout
         k = self.drop_kernel(k)
 
-        # In principle, we could pad to l_kernel+L-1 instead of l_kernel+L, but we choose the latter for
-        # equational simplicity. Additionally, we have not experimented to compare the efficiency of the two.
+        # In principle, we could pad to l_kernel+L-1 instead of l_kernel+L, but we choose the
+        # latter for
+        # equational simplicity. Additionally, we have not experimented to compare the
+        # efficiency of the two.
         k_f = torch.fft.rfft(k, n=l_kernel + L)  # (C H L)
         x_f = torch.fft.rfft(x, n=l_kernel + L)  # (B H L)
         y_f = contract("bhl,chl->bchl", x_f, k_f)

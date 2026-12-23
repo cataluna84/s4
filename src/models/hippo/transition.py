@@ -1,4 +1,5 @@
-"""Utilities to calculate the transitions of the HiPPO ODE x' = Ax + Bu and discrete-time recurrence approximation.
+"""Utilities to calculate the transitions of the HiPPO ODE x' = Ax + Bu and discrete-time
+recurrence approximation.
 
 Note that these modules were heavily used in LSSL, but is no longed needed for S4.
 """
@@ -288,13 +289,17 @@ class GLagTAdaptiveTransitionManual(OPManualAdaptiveTransition):
 # TODO this class is not learnable for now (will have to change the shape of a, b to [1])
 class CumsumAdaptiveTransition(AdaptiveTransition):
     def __init__(self, N, a, b):
-        """Implements update for matrix A = -(L+aI) for forward, backward, bilinear, zoh discretizations.
+        """Implements update for matrix A = -(L+aI) for forward, backward, bilinear, zoh
+        discretizations.
         a: scalar, the element on the diagonal
         b: scalar, so that B = b * ones vector
         """
 
-        # Can't wrap scalars with torch.Tensor(), while torch.tensor(a) gives double instead of float or something
-        # super().__init__(N, {'a': [a], 'b': [b]}, **kwargs) # TODO this should register b and then construct self.B using a @property, like in Toeplitz (but is slightly slower in the non-learnable case)
+        # Can't wrap scalars with torch.Tensor(), while torch.tensor(a) gives double instead of
+        # float or something
+        # super().__init__(N, {'a': [a], 'b': [b]}, **kwargs) # TODO this should register b and
+        # then construct self.B using a @property, like in Toeplitz (but is slightly slower in
+        # the non-learnable case)
         params = {
             "a": torch.tensor(a, dtype=torch.float),
             "b": torch.tensor(b, dtype=torch.float),
@@ -361,9 +366,7 @@ class CumsumAdaptiveTransition(AdaptiveTransition):
         denom_inv = denom.reciprocal()  # 1. / denom
         s = -delta * denom_inv * denom_inv  # -1/(1+a')^2
         b = ad_p1 * denom_inv  # a' / (1 + a')
-        pows = (
-            b**self.arange
-        )  ## TODO benchmark against cumprod or cumsum in log space
+        pows = b**self.arange  # TODO benchmark against cumprod or cumsum in log space
         tail = s * pows
         ret = torch.cat((denom_inv, tail), -1)
         return ret
@@ -371,7 +374,8 @@ class CumsumAdaptiveTransition(AdaptiveTransition):
         # denom = 1 + ad + delta
         # s = - delta / denom# -1/(1+a')
         # b = (1 + ad) / denom # a' / (1 + a')
-        # # pows = b ** torch.arange(self.N-1).to(self.I) ## TODO benchmark against cumprod or cumsum in log space
+        # pows = b ** torch.arange(self.N-1).to(self.I) ## TODO benchmark against cumprod or
+        # cumsum in log space
         # pows = b ** self.arange ## TODO benchmark against cumprod or cumsum in log space
         # tail = s * pows
         # ret = torch.cat((tail.new_ones(tail.shape[:-1]+(1,)), tail), -1)
@@ -707,7 +711,7 @@ class ToeplitzAdaptiveTransition(AdaptiveTransition):
         b: B transition matrix
         c: scaling factors
 
-        A = c a c^{-1}, B = c b (note that c represents \Lambda^{-1} in the HiPPO paper)
+        A = c a c^{-1}, B = c b (note that c represents \\Lambda^{-1} in the HiPPO paper)
         """
 
         super().__init__(N, {"a": a, "c": c, "b": b}, **kwargs)

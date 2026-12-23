@@ -92,7 +92,10 @@ class AddBackgroundNoiseOnSTFT(Dataset):
 
 
 class FixSTFTDimension(object):
-    """Either pads or truncates in the time axis on the frequency domain, applied after stretching, time shifting etc."""
+    """
+    Either pads or truncates in the time axis on the frequency domain, applied after stretching,
+    time shifting etc.
+    """
 
     def __call__(self, data):
         stft = data["stft"]
@@ -108,7 +111,10 @@ class FixSTFTDimension(object):
 
 
 class ToMelSpectrogramFromSTFT(object):
-    """Creates the mel spectrogram from the short time fourier transform of a file. The result is a 32x32 matrix."""
+    """
+    Creates the mel spectrogram from the short time fourier transform of a file. The result is a
+    32x32 matrix.
+    """
 
     def __init__(self, n_mels=32):
         self.n_mels = n_mels
@@ -124,7 +130,10 @@ class ToMelSpectrogramFromSTFT(object):
 
 
 class DeleteSTFT(object):
-    """Pytorch doesn't like complex numbers, use this transform to remove STFT after computing the mel spectrogram."""
+    """
+    Pytorch doesn't like complex numbers, use this transform to remove STFT after computing the
+    mel spectrogram.
+    """
 
     def __call__(self, data):
         del data["stft"]

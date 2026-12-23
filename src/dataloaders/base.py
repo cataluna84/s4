@@ -35,7 +35,12 @@ else:
 class DefaultCollateMixin:
     """Controls collating in the DataLoader
 
-    The CollateMixin classes instantiate a dataloader by separating collate arguments with the rest of the dataloader arguments. Instantiations of this class should modify the callback functions as desired, and modify the collate_args list. The class then defines a _dataloader() method which takes in a DataLoader constructor and arguments, constructs a collate_fn based on the collate_args, and passes the rest of the arguments into the constructor.
+    The CollateMixin classes instantiate a dataloader by separating collate arguments with the
+    rest of the dataloader arguments. Instantiations of this class should modify the callback
+    functions as desired, and modify the collate_args list. The class then defines a
+    _dataloader() method which takes in a DataLoader constructor and arguments, constructs a
+    collate_fn based on the collate_args, and passes the rest of the arguments into the
+    constructor.
     """
 
     @classmethod
@@ -89,7 +94,8 @@ class DefaultCollateMixin:
 
         Arguments:
             batch: list of (x, y) pairs
-            args, kwargs: extra arguments that get passed into the _collate_callback and _return_callback
+            args, kwargs: extra arguments that get passed into the _collate_callback and
+            _return_callback
         """
         x, y, *z = zip(*batch)
 
@@ -119,7 +125,10 @@ class DefaultCollateMixin:
 
 
 class SequenceResolutionCollateMixin(DefaultCollateMixin):
-    """self.collate_fn(resolution) produces a collate function that subsamples elements of the sequence"""
+    """
+    self.collate_fn(resolution) produces a collate function that subsamples elements of the
+    sequence
+    """
 
     @classmethod
     def _collate_callback(cls, x, resolution=None):
@@ -143,7 +152,8 @@ class SequenceResolutionCollateMixin(DefaultCollateMixin):
             n_resaxes = max(
                 1, x.ndim - 2
             )  # [AG 22/07/02] this line looks suspicious... are there cases with 2 axes?
-            # rearrange: b (l_0 res_0) (l_1 res_1) ... (l_k res_k) ... -> res_0 res_1 .. res_k b l_0 l_1 ...
+            # rearrange: b (l_0 res_0) (l_1 res_1) ... (l_k res_k) ... -> res_0 res_1 .. res_k b
+            # l_0 l_1 ...
             lhs = "b " + " ".join([f"(l{i} res{i})" for i in range(n_resaxes)]) + " ..."
             rhs = (
                 " ".join([f"res{i}" for i in range(n_resaxes)])
@@ -168,7 +178,10 @@ class SequenceResolutionCollateMixin(DefaultCollateMixin):
 
 
 class ImageResolutionCollateMixin(SequenceResolutionCollateMixin):
-    """self.collate_fn(resolution, img_size) produces a collate function that resizes inputs to size img_size/resolution"""
+    """
+    self.collate_fn(resolution, img_size) produces a collate function that resizes inputs to
+    size img_size/resolution
+    """
 
     _interpolation = torchvision.transforms.InterpolationMode.BILINEAR
     _antialias = True
@@ -272,14 +285,18 @@ class TBPTTDataLoader(torch.utils.data.DataLoader):
 
 
 # class SequenceDataset(LightningDataModule):
-# [21-09-10 AG] Subclassing LightningDataModule fails due to trying to access _has_setup_fit. No idea why. So we just provide our own class with the same core methods as LightningDataModule (e.g. setup)
+# [21-09-10 AG] Subclassing LightningDataModule fails due to trying to access _has_setup_fit. No
+# idea why. So we just provide our own class with the same core methods as LightningDataModule
+# (e.g. setup)
 class SequenceDataset(DefaultCollateMixin):
     registry = {}
     _name_ = NotImplementedError("Dataset must have shorthand name")
 
     # Since subclasses do not specify __init__ which is instead handled by this class
-    # Subclasses can provide a list of default arguments which are automatically registered as attributes
-    # TODO it might be possible to write this as a @dataclass, but it seems tricky to separate from the other features of this class such as the _name_ and d_input/d_output
+    # Subclasses can provide a list of default arguments which are automatically registered as
+    # attributes
+    # TODO it might be possible to write this as a @dataclass, but it seems tricky to separate
+    # from the other features of this class such as the _name_ and d_input/d_output
     @property
     def init_defaults(self):
         return {}
@@ -322,7 +339,9 @@ class SequenceDataset(DefaultCollateMixin):
             (train_len, len(self.dataset_train) - train_len),
             generator=torch.Generator().manual_seed(
                 getattr(self, "seed", 42)
-            ),  # PL is supposed to have a way to handle seeds properly, but doesn't seem to work for us
+                # PL is supposed to have a way to handle seeds properly, but doesn't seem to work
+                # for us
+            ),
         )
 
     def train_dataloader(self, **kwargs):

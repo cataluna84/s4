@@ -49,16 +49,19 @@ class Kernel(nn.Module):
 
         d_model (H): Model dimension, or number of independent convolution kernels created.
         channels (C): Extra dimension in the returned output (see .forward()).
-            - One interpretation is that it expands the input dimension giving it C separate "heads" per feature.
+            - One interpretation is that it expands the input dimension giving it C separate
+                "heads" per feature.
               That is convolving by this kernel maps shape (B L D) -> (B L C D)
-            - This is also used to implement a particular form of bidirectionality in an efficient way.
+            - This is also used to implement a particular form of bidirectionality in an
+                efficient way.
             - In general for making a more powerful model, instead of increasing C
               it is recommended to set channels=1 and adjust H to control parameters instead.
         l_max (L): Maximum kernel length (optional). If unspecified, most Kernel instantiations
             will return kernels of arbitrary length as passed into .forward().
         lr: Optional dictionary specifying special hyperparameters for .register().
             Passing in a number (e.g. 0.001) sets attributes of SSM parameters (A, B, dt).
-            A custom optimizer hook is needed to configure the optimizer to set the learning rates appropriately for these parameters.
+            A custom optimizer hook is needed to configure the optimizer to set the learning
+            rates appropriately for these parameters.
         wd: Same as lr, but for weight decay.
         """
         super().__init__()
@@ -139,7 +142,10 @@ class Kernel(nn.Module):
 
     @torch.no_grad()
     def forward_state(self, u, state):
-        """Forward the state through a sequence, i.e. computes the state after passing chunk through the kernel."""
+        """
+        Forward the state through a sequence, i.e. computes the state after passing chunk
+        through the kernel.
+        """
         raise NotImplementedError
 
     @property

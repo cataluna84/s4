@@ -21,10 +21,14 @@ def mu_law_expansion(data, mu):
 
 def dilate(x, dilation, init_dilation=1):
     """
-    :param x: Tensor of size (N, C, L), where N is the input dilation, C is the number of channels, and L is the input length
+    :param x: Tensor of size (N, C, L), where N is the input dilation, C is the number of
+    channels, and L is the input length
     :param dilation: Target dilation. Will be the size of the first dimension of the output tensor.
-    :param pad_start: If the input length is not compatible with the specified dilation, zero padding is used. This parameter determines wether the zeros are added at the start or at the end.
-    :return: The dilated tensor of size (dilation, C, L*N / dilation). The output might be zero padded at the start
+    :param pad_start: If the input length is not compatible with the specified dilation, zero
+    padding is used. This parameter determines wether the zeros are added at the start or at the
+    end.
+    :return: The dilated tensor of size (dilation, C, L*N / dilation). The output might be zero
+    padded at the start
     """
 
     [n, c, l] = x.size()
@@ -258,9 +262,11 @@ class WaveNetModel(SequenceModule):
         self.receptive_field = receptive_field
         # print("Receptive field: {}".format(self.receptive_field))
 
-        ### TODO
-        # This piece of code used to go in the generation script to set up the WaveNet in autoregressive mode
-        # Instead of being in the generation script, it should go as part of this __init__ or default_state()
+        # TODO
+        # This piece of code used to go in the generation script to set up the WaveNet in
+        # autoregressive mode
+        # Instead of being in the generation script, it should go as part of this __init__ or
+        # default_state()
         # if isinstance(model.model, WaveNetModel) and not benchmark:
         #     l_prefix += model.model.receptive_field
         #     T += model.model.receptive_field

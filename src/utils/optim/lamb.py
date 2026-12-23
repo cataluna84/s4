@@ -42,7 +42,8 @@ from torch.optim import Optimizer
 class Lamb(Optimizer):
     r"""Implements Lamb algorithm.
 
-    It has been proposed in `Large Batch Optimization for Deep Learning: Training BERT in 76 minutes`_.
+    It has been proposed in `Large Batch Optimization for Deep Learning: Training BERT in 76
+    minutes`_.
 
     Arguments:
         params (iterable): iterable of parameters to optimize or dicts defining
@@ -180,7 +181,8 @@ def lamb_kernel(
 class JITLamb(Optimizer):
     r"""Implements Lamb algorithm.
 
-    It has been proposed in `Large Batch Optimization for Deep Learning: Training BERT in 76 minutes`_.
+    It has been proposed in `Large Batch Optimization for Deep Learning: Training BERT in 76
+    minutes`_.
 
     Arguments:
         params (iterable): iterable of parameters to optimize or dicts defining

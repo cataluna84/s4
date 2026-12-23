@@ -76,7 +76,8 @@ class S4ND(SequenceModule):
           if this is not known at model creation, or inconvenient to pass in,
           set l_max=None and length_correction=True
         dropout: standard dropout argument
-        transposed: choose backbone axis ordering of (B, L, D) or (B, D, L) [B=batch size, L=sequence length, D=feature dimension]
+        transposed: choose backbone axis ordering of (B, L, D) or (B, D, L) [B=batch size,
+            L=sequence length, D=feature dimension]
 
         Other options are all experimental and should not need to be configured
         """
@@ -175,7 +176,8 @@ class S4ND(SequenceModule):
                 weight_norm=weight_norm,
             )
 
-        ## To handle some operations with unspecified number of dims, we're going to define the einsum/einops contractions programmatically
+        # To handle some operations with unspecified number of dims, we're going to define the
+        # einsum/einops contractions programmatically
 
         # Outer product function for the convolution kernel taking arbitary number of dims
         contract_str = (
@@ -192,10 +194,14 @@ class S4ND(SequenceModule):
         # e.g. in 2D the forward pass wants to call:
         #   y = rearrange(y, '... (f0 l1) (f1 l1) -> (f0 f1) ... (l0 l1)', f0=2, f1=2)
         #   y = y[0]
-        # self.nd_slice = '... ' + ' '.join([f"(f{i} l{i})" for i in range(len(l_max))]) + ' -> (' + ' '.join([f"f{i}" for i in range(len(l_max))]) + ') ... (' + ' '.join([f"l{i}" for i in range(len(l_max))]) + ')'
+        # self.nd_slice = '... ' + ' '.join([f"(f{i} l{i})" for i in range(len(l_max))]) + ' ->
+        # (' + ' '.join([f"f{i}" for i in range(len(l_max))]) + ') ... (' + ' '.join([f"l{i}"
+        # for i in range(len(l_max))]) + ')'
 
         # unflattened L dim by removing last '()'
-        # self.nd_slice = '... ' + ' '.join([f"(f{i} l{i})" for i in range(len(l_max))]) + ' -> (' + ' '.join([f"f{i}" for i in range(len(l_max))]) + ') ... ' + ' '.join([f"l{i}" for i in range(len(l_max))])
+        # self.nd_slice = '... ' + ' '.join([f"(f{i} l{i})" for i in range(len(l_max))]) + ' ->
+        # (' + ' '.join([f"f{i}" for i in range(len(l_max))]) + ') ... ' + ' '.join([f"l{i}" for
+        # i in range(len(l_max))])
         # self.nd_slice_args = { f"f{i}": 2 for i in range(len(l_max)) }
 
     def _reinit(self, dt_min=None, dt_max=None, normalize=False, **kwargs):

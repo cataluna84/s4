@@ -21,20 +21,25 @@ contract = torch.einsum
 
 
 class S4Block(SequenceModule):
-    """General block design wrapping an inner layer. Currently only layer=FFTConv is supported, but easy to incorporate others.
+    """General block design wrapping an inner layer. Currently only layer=FFTConv is supported,
+    but easy to incorporate others.
 
     Arguments:
     - bottleneck: Reduce dimension of inner layer (e.g. used in GSS).
-    - gate: Add multiplicative gating (e.g. used in GSS), which is essentially a multiplicative instead of additive residual branch.
+    - gate: Add multiplicative gating (e.g. used in GSS), which is essentially a multiplicative
+        instead of additive residual branch.
     - gate_act: Activation function to apply on the gate residual branch.
     - mult_act: Activation function to apply after gate multiplication (e.g. GELU in GSS).
-    - final_act: Activation function to apply after final linear layer. 'id' for no activation, None for no linear layer at all.
+    - final_act: Activation function to apply after final linear layer. 'id' for no activation,
+        None for no linear layer at all.
 
     - initializer: Initializer on final linear layer.
     - weight_norm: Weight normalization on final linear layer.
-    - dropout: standard dropout argument. tie_dropout=True ties the dropout mask across the sequence length, emulating nn.Dropout1d
+    - dropout: standard dropout argument. tie_dropout=True ties the dropout mask across the
+        sequence length, emulating nn.Dropout1d
 
-    - transposed: Choose backbone axis ordering of (B, L, H) (if False) or (B, H, L) (if True) [B=batch size, L=sequence length, H=model dimension]
+    - transposed: Choose backbone axis ordering of (B, L, H) (if False) or (B, H, L) (if True)
+        [B=batch size, L=sequence length, H=model dimension]
 
     Other options are all experimental and should not need to be configured.
     """
@@ -102,7 +107,8 @@ class S4Block(SequenceModule):
         # But the options here are all agnostic to the inner block
         # If other types of inner layers are desired, it is easy
         # to add an option to swap a different module in
-        # self.layer = FFTConv(d_model, transposed=False, dropout=dropout, tie_dropout=tie_dropout, **layer_args)
+        # self.layer = FFTConv(d_model, transposed=False, dropout=dropout,
+        # tie_dropout=tie_dropout, **layer_args)
         layer_cfg = layer_args.copy()
         layer_cfg["_name_"] = layer
         layer_cfg["transposed"] = False
@@ -123,7 +129,8 @@ class S4Block(SequenceModule):
         if postact is not None:
             assert final_act is None
             log.warning(
-                "Warning: 'postact' option changed to 'final_act' and will be removed in a future version."
+                "Warning: 'postact' option changed to 'final_act' and will be removed "
+                "in a future version."
             )
             final_act, postact = postact, final_act
         if final_act is None:

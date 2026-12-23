@@ -82,7 +82,8 @@ class GLagTCell(HiPPOLTICell):
 
 
 class LMUCell(HiPPOLTICell):
-    """This cell differs from the HiPPO-LegT cell by a normalization in the recurrent matrix A, and different RNN connections and initialization.
+    """This cell differs from the HiPPO-LegT cell by a normalization in the recurrent matrix A,
+    and different RNN connections and initialization.
 
     https://papers.nips.cc/paper/2019/file/952285b9b7e7a1be5aa7849f32ffff05-Paper.pdf
     """

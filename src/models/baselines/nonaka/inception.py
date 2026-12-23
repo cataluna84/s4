@@ -6,8 +6,10 @@ import torch.nn.functional as F
 
 from src.models.baselines.nonaka.basic_conv1d import AdaptiveConcatPool1d, create_head1d
 
-########################################################################################################
-# Inception time inspired by https://github.com/hfawaz/InceptionTime/blob/master/classifiers/inception.py and https://github.com/tcapelle/TimeSeries_fastai/blob/master/inception.py
+########################################################################################
+# Inception time inspired by
+# https://github.com/hfawaz/InceptionTime/blob/master/classifiers/inception.py and
+# https://github.com/tcapelle/TimeSeries_fastai/blob/master/inception.py
 
 
 def conv(in_planes, out_planes, kernel_size=3, stride=1):

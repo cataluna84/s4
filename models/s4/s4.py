@@ -63,7 +63,10 @@ try:
     )
 except:
     log.warning(
-        "CUDA extension for structured kernels (Cauchy and Vandermonde multiplication) not found. Install by going to extensions/kernels/ and running `python setup.py install`, for improved speed and memory efficiency. Note that the kernel changed for state-spaces 4.0 and must be recompiled."
+        "CUDA extension for structured kernels (Cauchy and Vandermonde multiplication) "
+        "not found. Install by going to extensions/kernels/ and running `python "
+        "setup.py install`, for improved speed and memory efficiency. Note that the "
+        "kernel changed for state-spaces 4.0 and must be recompiled."
     )
     has_cuda_extension = False
 
@@ -165,7 +168,8 @@ except ImportError:
     has_pykeops = False
     if not has_cuda_extension:
         log.warning(
-            "Falling back on slow Cauchy and Vandermonde kernel. Install at least one of pykeops or the CUDA extension for better speed and memory efficiency."
+            "Falling back on slow Cauchy and Vandermonde kernel. Install at least one "
+            "of pykeops or the CUDA extension for better speed and memory efficiency."
         )
 
 
@@ -175,7 +179,7 @@ def cauchy_naive(v, z, w):
     v: (..., N)
     z: (..., L)
     w: (..., N)
-    returns: (..., L) \sum v/(z-w)
+    returns: (..., L) \\sum v/(z-w)
     """
     v = _conj(v)
     w = _conj(w)
@@ -187,7 +191,7 @@ def log_vandermonde_naive(v, x, L, conj=True):
     """
     v: (..., N)
     x: (..., N)
-    returns: (..., L) \sum v x^l
+    returns: (..., L) \\sum v x^l
     """
     vandermonde_matrix = torch.exp(x.unsqueeze(-1) * torch.arange(L).to(x))  # (... N L)
     vandermonde_prod = contract(
@@ -317,7 +321,8 @@ def power(L, A, v=None):
     # powers[-1] := A^l
     # l := largest po2 at most L
 
-    # Note that an alternative divide and conquer to compute the reduction is possible and can be embedded into the above loop without caching intermediate powers of A
+    # Note that an alternative divide and conquer to compute the reduction is possible and can
+    # be embedded into the above loop without caching intermediate powers of A
     # We do this reverse divide-and-conquer for efficiency reasons:
     # 1) it involves fewer padding steps for non-po2 L
     # 2) it involves more contiguous arrays
@@ -451,7 +456,8 @@ def nplr(measure, N, rank=1, dtype=torch.float, diagonalize_precision=True, B_cl
     ) > 1e-5:  # if not torch.allclose(_A - _A[0,0]*torch.eye(N), torch.zeros(N, N), atol=1e-5):
         print("WARNING: HiPPO matrix not skew symmetric", err)
 
-    # Take advantage of identity + skew-symmetric form to calculate real and imaginary parts separately
+    # Take advantage of identity + skew-symmetric form to calculate real and imaginary parts
+    # separately
     # Imaginary part can use eigh instead of eig
     W_re = torch.mean(torch.diagonal(AP), -1, keepdim=True)
 
@@ -472,7 +478,8 @@ def nplr(measure, N, rank=1, dtype=torch.float, diagonalize_precision=True, B_cl
     V_sorted = V[:, idx]
 
     # There is an edge case when eigenvalues can be 0, which requires some machinery to handle
-    # We use a huge hack here: Assume only one pair is 0, and that it is the first row/column of A (only happens in Fourier case)
+    # We use a huge hack here: Assume only one pair is 0, and that it is the first row/column of
+    # A (only happens in Fourier case)
     V = V_sorted[:, : N // 2]
     W = W_sorted[: N // 2]  # Only keep negative imaginary components
     assert W[-2].abs() > 1e-4, "Only 1 zero eigenvalue allowed in diagonal part of A"
@@ -587,7 +594,8 @@ def dplr(
     # Initialize B
     if B_random:
         log.warning(
-            "'B_random' is deprecated in favor of B_init='random' and will be deprecated in a future version."
+            "'B_random' is deprecated in favor of B_init='random' and will be "
+            "deprecated in a future version."
         )
     if init in ["legs", "hippo"]:
         log.info(f"Initializing with S4D-LegS and ignoring argument {B_init=}")
@@ -764,16 +772,19 @@ class Kernel(nn.Module):
 
         d_model (H): Model dimension, or number of independent convolution kernels created.
         channels (C): Extra dimension in the returned output (see .forward()).
-            - One interpretation is that it expands the input dimension giving it C separate "heads" per feature.
+            - One interpretation is that it expands the input dimension giving it C separate
+                "heads" per feature.
               That is convolving by this kernel maps shape (B L D) -> (B L C D)
-            - This is also used to implement a particular form of bidirectionality in an efficient way.
+            - This is also used to implement a particular form of bidirectionality in an
+                efficient way.
             - In general for making a more powerful model, instead of increasing C
               it is recommended to set channels=1 and adjust H to control parameters instead.
         l_max (L): Maximum kernel length (optional). If unspecified, most Kernel instantiations
             will return kernels of arbitrary length as passed into .forward().
         lr: Optional dictionary specifying special hyperparameters for .register().
             Passing in a number (e.g. 0.001) sets attributes of SSM parameters (A, B, dt).
-            A custom optimizer hook is needed to configure the optimizer to set the learning rates appropriately for these parameters.
+            A custom optimizer hook is needed to configure the optimizer to set the learning
+            rates appropriately for these parameters.
         wd: Same as lr, but for weight decay.
         """
         super().__init__()
@@ -854,7 +865,10 @@ class Kernel(nn.Module):
 
     @torch.no_grad()
     def forward_state(self, u, state):
-        """Forward the state through a sequence, i.e. computes the state after passing chunk through the kernel."""
+        """
+        Forward the state through a sequence, i.e. computes the state after passing chunk
+        through the kernel.
+        """
         raise NotImplementedError
 
     @property
@@ -874,25 +888,34 @@ class Kernel(nn.Module):
 class SSMKernel(Kernel):
     """Parent class for different SSM parameterizations.
 
-    This class is abstract and only defines some initializations and flags that are common to all SSM variants.
+    This class is abstract and only defines some initializations and flags that are common to
+    all SSM variants.
     It is instantiated by subclasses SSMKernel{Dense,Real,Diag,DPLR}.
 
     Options:
-    d_state (N): State size (dimensionality of parameters A, B, C). Generally shouldn't need to be adjusted and doens't affect speed much for most kernels (e.g. S4, S4D).
+    d_state (N): State size (dimensionality of parameters A, B, C). Generally shouldn't need to
+        be adjusted and doens't affect speed much for most kernels (e.g. S4, S4D).
     deterministic: Use a deterministic initialization for dt, A, B, C.
-        Useful for debugging as well as constructing a simple exponential decay kernel (e.g. used in S4ND image->video inflation).
+        Useful for debugging as well as constructing a simple exponential decay kernel (e.g.
+        used in S4ND image->video inflation).
 
     dt_min, dt_max: min and max values for the step size dt
-    dt_tie: Keep dt tied across the N dimensions of the state. Although this theoretically makes more sense, models such as S5 and Mega have found slightly improvements by setting it to False.
-    dt_transform: Transform function for parameterization of dt (default 'softplus', used to be 'exp')
+    dt_tie: Keep dt tied across the N dimensions of the state. Although this theoretically makes
+        more sense, models such as S5 and Mega have found slightly improvements by setting it to
+        False.
+    dt_transform: Transform function for parameterization of dt (default 'softplus', used to be
+        'exp')
 
     rank: Rank of low-rank correction for DPLR mode. Needs to be increased for init "legt".
     n_ssm: Number of independent trainable (A, B) SSMs, e.g.
         `n_ssm=1` means all A/B parameters are tied across the H different instantiations of C.
         `n_ssm=None` means all H SSMs are completely independent.
-        Generally, changing this option can save parameters but doesn't affect performance or speed much.
+        Generally, changing this option can save parameters but doesn't affect performance or
+        speed much.
         This parameter must divide H.
-    init: Options for initialization of (A, B). For DPLR mode, recommendations are "legs", "fout", "hippo" (combination of both). For Diag mode, recommendations are "diag-inv", "diag-lin", "diag-legs", and "diag" (combination of diag-inv and diag-lin).
+    init: Options for initialization of (A, B). For DPLR mode, recommendations are "legs",
+        "fout", "hippo" (combination of both). For Diag mode, recommendations are "diag-inv",
+        "diag-lin", "diag-legs", and "diag" (combination of diag-inv and diag-lin).
     init_args: Extra arguments passed into initialization function (see dplr.py for options).
     """
 
@@ -1025,7 +1048,8 @@ class SSMKernel(Kernel):
         self.n_ssm = n_ssm if n_ssm is not None else self.H
         if measure is not None:
             log.warning(
-                "Warning: 'measure' option changed to 'init' and will be removed in a future version."
+                "Warning: 'measure' option changed to 'init' and will be removed in a "
+                "future version."
             )
             assert (
                 init is None
@@ -1036,7 +1060,8 @@ class SSMKernel(Kernel):
 
     @torch.no_grad()
     def forward_state(self, u, state):
-        """Forward the state through a sequence, i.e. computes the state after passing chunk through SSM
+        """Forward the state through a sequence, i.e. computes the state after passing chunk
+        through SSM
 
         This is a generic version of this functionality that works for SSMs.
         It is currently used by SSMKernelDense and SSMKernelDPLR.
@@ -1093,13 +1118,15 @@ class SSMKernelDiag(SSMKernel):
         Parameterize the real/imag parts of the diagonal of A under this function.
     bandlimit: Mask high frequencies of the kernel (indices corresponding to
         diagonal elements with large imaginary part). Introduced in S4ND paper.
-    backend: ['cuda' | 'keops' | 'naive'] Options for Vandermonde/Cauchy kernel (in order of efficiency).
+    backend: ['cuda' | 'keops' | 'naive'] Options for Vandermonde/Cauchy kernel (in order of
+        efficiency).
     is_real : Real-valued SSM; can be interpreted as EMA.
     """
 
     def __init__(
         self,
-        disc: str = "zoh",  # Change to 'bilinear' to match S4, but should make little difference either way
+        # Change to 'bilinear' to match S4, but should make little difference either way
+        disc: str = "zoh",
         dt_fast: bool = False,
         real_transform: str = "exp",
         imag_transform: str = "none",
@@ -1361,7 +1388,10 @@ class SSMKernelDiag(SSMKernel):
 
 
 class SSMKernelDPLR(SSMKernelDiag):
-    """SSM kernel for diagonal + low rank (DPLR) state matrices, corresponding to the original S4 model."""
+    """
+    SSM kernel for diagonal + low rank (DPLR) state matrices, corresponding to the original S4
+    model.
+    """
 
     @torch.no_grad()
     def _setup_C(self, L):
@@ -1377,7 +1407,8 @@ class SSMKernelDPLR(SSMKernelDiag):
         elif L > self.l_kernel.item():  # 2*int(self.l_kernel) == L:
             if self.verbose:
                 log.info(
-                    f"S4: Doubling length from L = {self.l_kernel.item()} to {2*self.l_kernel.item()}"
+                    f"S4: Doubling length from L = {self.l_kernel.item()} to "
+                    f"{2*self.l_kernel.item()}"
                 )
             double_length = True
             L = self.l_kernel.item()  # Convenience for the math below
@@ -1484,7 +1515,8 @@ class SSMKernelDPLR(SSMKernelDiag):
             self._setup_C(self.l_max)
 
         # Handle sampling rate logic
-        # The idea is that this kernel's length (in continuous units) is self.l_kernel, while we are asked to provide a kernel of length L at (relative) frequency rate
+        # The idea is that this kernel's length (in continuous units) is self.l_kernel, while we
+        # are asked to provide a kernel of length L at (relative) frequency rate
         if L is None:
             L = round(self.l_kernel.item() / rate)
 
@@ -1506,7 +1538,8 @@ class SSMKernelDPLR(SSMKernelDiag):
             # Have to "unbilinear" the state to put it into the same "type" as B
             # Compute 1/dt * (I + dt/2 A) @ state
 
-            # Can do this without expanding (maybe minor speedup using conj symmetry in theory), but it's easier to read this way
+            # Can do this without expanding (maybe minor speedup using conj symmetry in theory),
+            # but it's easier to read this way
             s = _conj(state) if state.size(-1) == self.N else state  # (B H N)
             sA = s * _conj(A) - contract(  # (B H N)
                 "bhm, rhm, rhn -> bhn", s, _conj(Q), _conj(P)
@@ -1644,9 +1677,11 @@ class SSMKernelDPLR(SSMKernelDiag):
 
     def _step_state_linear(self, u=None, state=None):
         """
-        Version of the step function that has time O(N) instead of O(N^2) per step, which takes advantage of the DPLR form and bilinear discretization.
+        Version of the step function that has time O(N) instead of O(N^2) per step, which takes
+        advantage of the DPLR form and bilinear discretization.
 
-        Unfortunately, as currently implemented it's about 2x slower because it calls several sequential operations.
+        Unfortunately, as currently implemented it's about 2x slower because it calls several
+        sequential operations.
         Perhaps a fused CUDA kernel implementation would be much faster.
 
         u: (H) Input
@@ -1792,7 +1827,10 @@ class SSMKernelDPLR(SSMKernelDiag):
         return state
 
     def step(self, u, state):
-        """Must have called self._setup_step() and created state with self.default_state() before calling this."""
+        """
+        Must have called self._setup_step() and created state with self.default_state() before
+        calling this.
+        """
 
         if self._step_mode == "linear":
             new_state = self._step_state_linear(u, state)
@@ -1828,13 +1866,18 @@ class FFTConv(nn.Module):
 
     d_model (H): Model dimension (in CNN terminology, this would be "channels").
     l_max (L): The maximum kernel length. Set l_max=None to always use a global kernel.
-    channels: Can be interpreted as a number of "heads"; the SSM is a map from a 1-dim to C-dim sequence. It's not recommended to change this; instead, increase d_model for larger models.
+    channels: Can be interpreted as a number of "heads"; the SSM is a map from a 1-dim to C-dim
+        sequence. It's not recommended to change this; instead, increase d_model for larger
+        models.
     bidirectional: If True, convolution kernel will be two-sided.
     activation: Activation after the full convolution.
     transposed, dropout, tie_dropout: More general model options, see SequenceModule.
-    mode: Which kernel algorithm to use. 'nplr' is the full S4 model; 'diag' is the simpler S4D. Other options can be found in the kernel registry.
+    mode: Which kernel algorithm to use. 'nplr' is the full S4 model; 'diag' is the simpler S4D.
+        Other options can be found in the kernel registry.
 
-    kernel_args: See the class .kernel.SSMKernel for the kernel constructor which accepts kernel_args. Relevant options that are worth considering and tuning include "mode", "init", "dt_min", "dt_max", "lr"
+    kernel_args: See the class .kernel.SSMKernel for the kernel constructor which accepts
+        kernel_args. Relevant options that are worth considering and tuning include "mode",
+        "init", "dt_min", "dt_max", "lr"
     """
 
     def __init__(
@@ -1924,8 +1967,10 @@ class FFTConv(nn.Module):
         # Kernel dropout
         k = self.drop_kernel(k)
 
-        # In principle, we could pad to l_kernel+L-1 instead of l_kernel+L, but we choose the latter for
-        # equational simplicity. Additionally, we have not experimented to compare the efficiency of the two.
+        # In principle, we could pad to l_kernel+L-1 instead of l_kernel+L, but we choose the
+        # latter for
+        # equational simplicity. Additionally, we have not experimented to compare the
+        # efficiency of the two.
         k_f = torch.fft.rfft(k, n=l_kernel + L)  # (C H L)
         x_f = torch.fft.rfft(x, n=l_kernel + L)  # (B H L)
         y_f = contract("bhl,chl->bchl", x_f, k_f)
@@ -1986,20 +2031,25 @@ class FFTConv(nn.Module):
 
 
 class S4Block(nn.Module):
-    """General block design wrapping an inner layer. Currently only layer=FFTConv is supported, but easy to incorporate others.
+    """General block design wrapping an inner layer. Currently only layer=FFTConv is supported,
+    but easy to incorporate others.
 
     Arguments:
     - bottleneck: Reduce dimension of inner layer (e.g. used in GSS).
-    - gate: Add multiplicative gating (e.g. used in GSS), which is essentially a multiplicative instead of additive residual branch.
+    - gate: Add multiplicative gating (e.g. used in GSS), which is essentially a multiplicative
+        instead of additive residual branch.
     - gate_act: Activation function to apply on the gate residual branch.
     - mult_act: Activation function to apply after gate multiplication (e.g. GELU in GSS).
-    - final_act: Activation function to apply after final linear layer. 'id' for no activation, None for no linear layer at all.
+    - final_act: Activation function to apply after final linear layer. 'id' for no activation,
+        None for no linear layer at all.
 
     - initializer: Initializer on final linear layer.
     - weight_norm: Weight normalization on final linear layer.
-    - dropout: standard dropout argument. tie_dropout=True ties the dropout mask across the sequence length, emulating nn.Dropout1d
+    - dropout: standard dropout argument. tie_dropout=True ties the dropout mask across the
+        sequence length, emulating nn.Dropout1d
 
-    - transposed: Choose backbone axis ordering of (B, L, H) (if False) or (B, H, L) (if True) [B=batch size, L=sequence length, H=model dimension]
+    - transposed: Choose backbone axis ordering of (B, L, H) (if False) or (B, H, L) (if True)
+        [B=batch size, L=sequence length, H=model dimension]
 
     Other options are all experimental and should not need to be configured.
     """
@@ -2079,7 +2129,8 @@ class S4Block(nn.Module):
         if postact is not None:
             assert final_act is None
             log.warning(
-                "Warning: 'postact' option changed to 'final_act' and will be removed in a future version."
+                "Warning: 'postact' option changed to 'final_act' and will be removed "
+                "in a future version."
             )
             final_act, postact = postact, final_act
         if final_act is None:

@@ -57,7 +57,10 @@ class Platypus(SequenceModule):
         d_model=-1,  # overloading this term, same as memory_order or N
         measure="legs",  # 'legs', 'legt' main ones; can also try 'lagt'
         measure_args={},
-        learn=0,  # 0 means no learn, 1 means same A matrix for each hidden feature H, 2 means different A matrix per feature. 1 does not change parameter count. 2 adds parameters but does not slow down
+        # 0 means no learn, 1 means same A matrix for each hidden feature H, 2 means different A
+        # matrix per feature. 1 does not change parameter count. 2 adds parameters but does not
+        # slow down
+        learn=0,
         lr=0.0001,  # controls learning rate of transition parameters
         noise=0.0,  # injects input noise to the state space system
         init="normal",  # for debugging, but might be useful?
@@ -238,7 +241,8 @@ class Platypus(SequenceModule):
 
     def forward(self, u, *args, state=None, **kwargs):
         """
-        u: (L, B, H) [21-09-29] Our backbone now passes inputs as (B, L, H). This calss originally expected (L, B, H) so we transpose accordingly
+        u: (L, B, H) [21-09-29] Our backbone now passes inputs as (B, L, H). This calss
+            originally expected (L, B, H) so we transpose accordingly
         state: (B, H, N) previous hidden state of the recurrence
         """
         next_state = None
@@ -248,9 +252,11 @@ class Platypus(SequenceModule):
         # Construct dt (H)
         dt = torch.exp(
             self.log_dt
-        )  # Note: if dt is not learnable this slightly wastes computation, but it isn't a bottleneck
+            # Note: if dt is not learnable this slightly wastes computation, but it isn't a
+            # bottleneck
+        )
 
-        ## # Calculate test-time shift
+        # # Calculate test-time shift
         # changed sampling rate; uncache Krylov
         if self.last_len != u.shape[0]:
             self.k = None
@@ -272,8 +278,12 @@ class Platypus(SequenceModule):
         # (*) first pass
         kb = []  # will store the B vectors for Krylov computation
         _learn = (
-            self.dt.learn or self.learn
-        ) and self.training  # need to learn and it's training time # TODO this ignores the last training minibatch if no test time shift (prev batch's K gets cached)... should recalculate A in the last_len check ideally
+            self.dt.learn
+            or self.learn
+            # need to learn and it's training time # TODO this ignores the last training minibatch
+            # if no test time shift (prev batch's K gets cached)... should recalculate A in the
+            # last_len check ideally
+        ) and self.training
         _conv = _learn or self.k is None or u.shape[0] > self.k.shape[-1]  # or rate
         _noise = self.noise > 0.0 and self.training
         if _conv:
@@ -354,7 +364,8 @@ class Platypus(SequenceModule):
             # yy = yy + u.unsqueeze(-1) * self.D # true output y; should equal y
             # xx_ = variable_unroll(A, B*u.unsqueeze(-1), variable=False)
             # yy_ = torch.sum(self.C * xx_.unsqueeze(-2), dim=-1)
-            # yy_ = yy_ + u.unsqueeze(-1) * self.D # output without state; should equal y before the C A^T S term was added
+            # yy_ = yy_ + u.unsqueeze(-1) * self.D # output without state; should equal y before
+            # the C A^T S term was added
             # ss = (A @ xx[-1].unsqueeze(-1)).squeeze(-1) # should equal next_state
             # breakpoint()
             # y = z

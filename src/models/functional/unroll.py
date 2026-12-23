@@ -14,7 +14,7 @@ from src.models.functional.toeplitz import (
 )
 from src.utils.permutations import bitreversal_permutation, bitreversal_po2
 
-### Utilities
+# Utilities
 
 
 def shift_up(a, s=None, drop=True, dim=0):
@@ -73,7 +73,7 @@ def batch_mult(A, u, has_batch=None):
     return v
 
 
-### Main unrolling functions
+# Main unrolling functions
 
 
 def unroll(A, u):
@@ -333,7 +333,7 @@ def variable_unroll_toeplitz_sequential(A, u, s=None, variable=True, pad=False):
     )
 
 
-### General parallel scan functions with generic binary composition operators
+# General parallel scan functions with generic binary composition operators
 
 
 def variable_unroll_general(

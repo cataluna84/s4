@@ -21,8 +21,10 @@ class StackedRNN(SequenceModule):
     """
     StackedRNN with skip connections:
         Input (d_model) -> RNN_1 (d_hidden) -> Linear (d_hidden, d_hidden) -> Output
-        [Input, RNN_1] (d_model + d_hidden) -> RNN_2 (d_hidden) -> Linear (d_hidden, d_hidden) -> += Output
-        [Input, RNN_2] (d_model + d_hidden) -> RNN_3 (d_hidden) -> Linear (d_hidden, d_hidden) -> += Output
+        [Input, RNN_1] (d_model + d_hidden) -> RNN_2 (d_hidden) -> Linear (d_hidden, d_hidden)
+        -> += Output
+        [Input, RNN_2] (d_model + d_hidden) -> RNN_3 (d_hidden) -> Linear (d_hidden, d_hidden)
+        -> += Output
     ...
     """
 
@@ -140,7 +142,8 @@ class StackedRNN(SequenceModule):
             outputs, state = rnn(outputs, prev_state)
             next_states.append(state)
 
-            # If dropout, only apply to the outputs of RNNs that are not the last one (like torch's LSTM)
+            # If dropout, only apply to the outputs of RNNs that are not the last one (like
+            # torch's LSTM)
             outputs = dropout(outputs)
 
             z = lin(outputs)
@@ -169,7 +172,7 @@ class StackedRNNBaseline(SequenceModule):
     Embedding (EMB_SIZE) -->
 
     ----------- (start) this module implements the RNN + Linear Layers backbone -----------
-    StackedRNN (N_RNN \in [5], FRAME_SIZE, DIM, LEARNED_H0, WEIGHT_NORM, SKIP_CONNECTIONS) -->
+    StackedRNN (N_RNN \\in [5], FRAME_SIZE, DIM, LEARNED_H0, WEIGHT_NORM, SKIP_CONNECTIONS) -->
     Linear (DIM, DIM) + ReLU -->
     Linear (DIM, DIM) + ReLU -->
     Linear (DIM, DIM) + ReLU -->
@@ -392,10 +395,12 @@ class SampleRNN(SequenceModule):
             prev_samples = self._window[:, -rnn.n_frame_samples :]
 
             if self.reproduce:
-                # SampleRNN dequantizes to recover the raw audio signal before passing this to the RNN
+                # SampleRNN dequantizes to recover the raw audio signal before passing this to
+                # the RNN
                 prev_samples = self.dequantizer(prev_samples, bits=self.bits)
                 prev_samples = 2 * prev_samples.contiguous()
-                # Below, reshape from (B, CHUNK_SIZE, D) -> (B, -1, rnn.n_frame_samples) = (B, M_i, F_i)
+                # Below, reshape from (B, CHUNK_SIZE, D) -> (B, -1, rnn.n_frame_samples) = (B,
+                # M_i, F_i)
                 # e.g. (16, 16384, 1) -> (16, 256, 64) [first rnn] | (16, 1024, 16) [second rnn]
                 prev_samples = prev_samples.view(batch_size, -1, rnn.n_frame_samples)
 
@@ -474,10 +479,12 @@ class SampleRNN(SequenceModule):
             prev_samples = inputs[:, from_index:to_index]
 
             if self.reproduce:
-                # SampleRNN dequantizes to recover the raw audio signal before passing this to the RNN
+                # SampleRNN dequantizes to recover the raw audio signal before passing this to
+                # the RNN
                 prev_samples = self.dequantizer(prev_samples, bits=self.bits)
                 prev_samples = 2 * prev_samples.contiguous()
-                # Below, reshape from (B, CHUNK_SIZE, D) -> (B, -1, rnn.n_frame_samples) = (B, M_i, F_i)
+                # Below, reshape from (B, CHUNK_SIZE, D) -> (B, -1, rnn.n_frame_samples) = (B,
+                # M_i, F_i)
                 # e.g. (16, 16384, 1) -> (16, 256, 64) [first rnn] | (16, 1024, 16) [second rnn]
                 prev_samples = prev_samples.view(batch_size, -1, rnn.n_frame_samples)
 

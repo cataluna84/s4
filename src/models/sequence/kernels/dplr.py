@@ -1,4 +1,7 @@
-"""Initializations of structured state space (S4) models with diagonal plus low rank (DPLR) parameterization."""
+"""
+Initializations of structured state space (S4) models with diagonal plus low rank (DPLR)
+parameterization.
+"""
 import math
 
 import torch
@@ -95,7 +98,8 @@ def dplr(
     # Initialize B
     if B_random:
         log.warning(
-            "'B_random' is deprecated in favor of B_init='random' and will be deprecated in a future version."
+            "'B_random' is deprecated in favor of B_init='random' and will be "
+            "deprecated in a future version."
         )
     if init in ["legs", "hippo"]:
         log.info(f"Initializing with S4D-LegS and ignoring argument {B_init=}")

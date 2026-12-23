@@ -8,7 +8,7 @@ Inputs:
   w: (L)
 
 Returns: y (L)
-  y_k = \sum_i v_i / (z_i - w_k)
+  y_k = \\sum_i v_i / (z_i - w_k)
 """
 
 import torch
@@ -45,7 +45,7 @@ def cauchy_naive(v, z, w, conj=True):
     v: (..., N)
     z: (..., L)
     w: (..., N)
-    returns: (..., L) \sum v/(z-w)
+    returns: (..., L) \\sum v/(z-w)
     """
     if conj:
         v = _conj(v)
@@ -116,14 +116,20 @@ def cauchy_real(v, z, w):
 
 def cauchy_conj(v, z, w, num=2, denom=2):
     if num == 1:
-        expr_num = "z * ComplexReal(v) - Real2Complex(ComplexReal(v)*ComplexReal(w) + ComplexImag(v)*ComplexImag(w))"
+        expr_num = (
+            "z * ComplexReal(v) - Real2Complex(ComplexReal(v)*ComplexReal(w) + "
+            "ComplexImag(v)*ComplexImag(w))"
+        )
     elif num == 2:
         expr_num = "z * ComplexReal(v) - Real2Complex(Sum(v * w))"
     else:
         raise NotImplementedError
 
     if denom == 1:
-        expr_denom = "ComplexMult(z-Real2Complex(ComplexReal(w)), z-Real2Complex(ComplexReal(w))) + Real2Complex(Square(ComplexImag(w)))"
+        expr_denom = (
+            "ComplexMult(z-Real2Complex(ComplexReal(w)), "
+            "z-Real2Complex(ComplexReal(w))) + Real2Complex(Square(ComplexImag(w)))"
+        )
     elif denom == 2:
         expr_denom = "ComplexMult(z-w, z-Conj(w))"
     else:

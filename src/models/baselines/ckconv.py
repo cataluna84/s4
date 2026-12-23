@@ -149,7 +149,8 @@ def causal_fftconv(
 
     # 3. Perform fourier transform
     if double_precision:
-        # We can make usage of double precision to make more accurate approximations of the convolution response.
+        # We can make usage of double precision to make more accurate approximations of the
+        # convolution response.
         x = x.double()
         kernel = kernel.double()
 
@@ -193,11 +194,13 @@ class KernelNet(torch.nn.Module):
         Creates an 3-layer MLP, which parameterizes a convolutional kernel as:
         relative positions -> hidden_channels -> hidden_channels -> in_channels * out_channels
         :param in_channels:  Dimensionality of the relative positions (Default: 1).
-        :param out_channels:  input channels * output channels of the resulting convolutional kernel.
+        :param out_channels:  input channels * output channels of the resulting convolutional
+        kernel.
         :param hidden_channels: Number of hidden units.
         :param activation_function: Activation function used.
         :param norm_type: Normalization type used.
-        :param dim_linear:  Spatial dimension of the input, e.g., for audio = 1, images = 2 (only 1 suported).
+        :param dim_linear:  Spatial dimension of the input, e.g., for audio = 1, images = 2
+        (only 1 suported).
         :param bias:  If True, adds a learnable bias to the layers.
         :param omega_0: Value of the omega_0 value (only used in Sine networks).
         :param weight_dropout: Dropout rate applied to the sampled convolutional kernel.
@@ -333,10 +336,12 @@ class CKConv(torch.nn.Module):
         Creates a Continuous Kernel Convolution.
         :param in_channels: Number of channels in the input signal
         :param out_channels: Number of channels produced by the convolution
-        :param hidden_channels: Number of hidden units in the network parameterizing the ConvKernel (KernelNet).
+        :param hidden_channels: Number of hidden units in the network parameterizing the
+        ConvKernel (KernelNet).
         :param activation_function: Activation function used in KernelNet.
         :param norm_type: Normalization type used in KernelNet. (only for non-Sine KernelNets).
-        :param dim_linear: patial dimension of the input, e.g., for audio = 1, images = 2 (only 1 suported).
+        :param dim_linear: patial dimension of the input, e.g., for audio = 1, images = 2 (only
+        1 suported).
         :param bias: If True, adds a learnable bias to the output.
         :param omega_0: Value of the omega_0 value of the KernelNet. (only for non-Sine KernelNets).
         :param weight_dropout: Dropout rate applied to the sampled convolutional kernels.
@@ -515,11 +520,15 @@ class CKBlock(torch.nn.Module):
         :param in_channels:  Number of channels in the input signal
         :param out_channels:  Number of output (and hidden) channels of the block.
         :param kernelnet_hidden_channels: Number of hidden units in the KernelNets of the CKConvs.
-        :param kernelnet_activation_function: Activation function used in the KernelNets of the CKConvs.
-        :param kernelnet_norm_type: Normalization type used in the KernelNets of the CKConvs (only for non-Sine KernelNets).
-        :param dim_linear:  Spatial dimension of the input, e.g., for audio = 1, images = 2 (only 1 suported).
+        :param kernelnet_activation_function: Activation function used in the KernelNets of the
+        CKConvs.
+        :param kernelnet_norm_type: Normalization type used in the KernelNets of the CKConvs
+        (only for non-Sine KernelNets).
+        :param dim_linear:  Spatial dimension of the input, e.g., for audio = 1, images = 2
+        (only 1 suported).
         :param bias:  If True, adds a learnable bias to the output.
-        :param omega_0: Value of the omega_0 value of the KernelNets. (only for non-Sine KernelNets).
+        :param omega_0: Value of the omega_0 value of the KernelNets. (only for non-Sine
+        KernelNets).
         :param dropout: Dropout rate of the block
         :param weight_dropout: Dropout rate applied to the sampled convolutional kernels.
         """
@@ -764,7 +773,8 @@ class LnLoss(torch.nn.Module):
     ):
         """
         Computes the Ln loss on the CKConv kernels in a CKCNN.
-        :param weight_loss: Specifies the weight with which the loss will be summed to the total loss.
+        :param weight_loss: Specifies the weight with which the loss will be summed to the total
+        loss.
         :param norm_type: Type of norm, e.g., 1 = L1 loss, 2 = L2 loss, ...
         """
         super(LnLoss, self).__init__()

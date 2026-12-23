@@ -1,7 +1,8 @@
 """Different deep backbone that is essentially a 1-D UNet instead of ResNet/Transformer backbone.
 
 Sequence length gets downsampled through the depth of the network while number of feature increases.
-Then sequence length gets upsampled again (causally) and blocks are connected through skip connections.
+Then sequence length gets upsampled again (causally) and blocks are connected through skip
+connections.
 """
 
 import math
@@ -25,8 +26,10 @@ contract = torch.einsum
 class SequenceUNet(SequenceModule):
     """UNet backbone for 1-D sequence models.
 
-    `layer` is a Namespace that specifies '_name_', referring to a constructor, and a list of arguments to that layer constructor.
-    This layer must subscribe to the interface (i) takes a hidden dimension H and sequence length L (ii) forward pass transforms input sequence of shape (B, H, L) to output (B, H, L)
+    `layer` is a Namespace that specifies '_name_', referring to a constructor, and a list of
+    arguments to that layer constructor.
+    This layer must subscribe to the interface (i) takes a hidden dimension H and sequence
+    length L (ii) forward pass transforms input sequence of shape (B, H, L) to output (B, H, L)
     """
 
     def __init__(

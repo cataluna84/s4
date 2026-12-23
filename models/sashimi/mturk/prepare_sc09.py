@@ -67,7 +67,8 @@ def prepare(
     samples_per_class=50,
 ):
     # Load outputs of SC09 classifier (ResNeXt)
-    # Example: `2048-sashimi-diffwave-small-500k-resnext-probs.npy` (where method is `sashimi-diffwave-small-500k`)
+    # Example: `2048-sashimi-diffwave-small-500k-resnext-probs.npy` (where method is
+    # `sashimi-diffwave-small-500k`)
     probs = np.load(f"{cache_dir}/{n_samples}-{method}-resnext-probs.npy")
 
     # List all .wav sample files in the method directory

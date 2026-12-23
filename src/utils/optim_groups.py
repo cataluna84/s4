@@ -1,6 +1,7 @@
 """Utilities for special optimizer hyperparameters.
 
-`group_parameters_for_optimizer` is a modification of timm's optimizer logic, which is currently unused.
+`group_parameters_for_optimizer` is a modification of timm's optimizer logic, which is currently
+unused.
 `add_optimizer_hooks` is an improved version that uses this codebase's _optim dictionary.
 """
 
@@ -145,7 +146,8 @@ def group_parameters_for_optimizer(
     if "pos_emb" in param_dict:
         no_decay.add("pos_emb")
 
-    # In case of parameter sharing, some parameters show up in decay but are not in param_dict.keys()
+    # In case of parameter sharing, some parameters show up in decay but are not in
+    # param_dict.keys()
     decay &= param_dict.keys()
     decay |= param_dict.keys() - no_decay - special
     # validate that we considered every parameter
@@ -154,9 +156,10 @@ def group_parameters_for_optimizer(
     assert (
         len(inter_params) == 0
     ), f"Parameters {str(inter_params)} made it into both decay/no_decay sets!"
-    assert (
-        len(param_dict.keys() - special - union_params) == 0
-    ), f"parameters {str(param_dict.keys() - union_params)}  were not separated into either decay/no_decay set!"
+    assert len(param_dict.keys() - special - union_params) == 0, (
+        f"parameters {str(param_dict.keys() - union_params)}  were not separated into "
+        "either decay/no_decay set!"
+    )
 
     if weight_decay == 0.0 or not no_decay:
         param_groups = [

@@ -49,7 +49,10 @@ class BaseTask:
         metrics=None,
         torchmetrics=None,
     ):
-        """This class is allowed to grab attributes directly off a constructed dataset and model object"""
+        """
+        This class is allowed to grab attributes directly off a constructed dataset and model
+        object
+        """
         self.dataset = dataset
         self.model = model
         if metrics is None:
@@ -99,7 +102,8 @@ class BaseTask:
                 ).to("cuda")
 
     def _reset_torchmetrics(self, prefix=None):
-        """Reset torchmetrics for a prefix associated with a particular dataloader (e.g. train, val, test).
+        """Reset torchmetrics for a prefix associated with a particular dataloader (e.g. train,
+        val, test).
 
         Generally do this at the start of an epoch.
         """
@@ -112,7 +116,8 @@ class BaseTask:
                     pass
 
     def get_torchmetrics(self, prefix):
-        """Compute torchmetrics for a prefix associated with a particular dataloader (e.g. train, val, test).
+        """Compute torchmetrics for a prefix associated with a particular dataloader (e.g.
+        train, val, test).
 
         Generally do this at the end of an epoch.
         """
@@ -255,9 +260,9 @@ class ForecastingTask(BaseTask):
             self.log_transform = False
         print("Log Transform", self.log_transform)
 
-    def metrics(
-        self, x, y, state=None, timestamps=None, ids=None
-    ):  # Explicit about which arguments the decoder might pass through, but can future-proof with **kwargs
+    def metrics(self, x, y, state=None, timestamps=None, ids=None):
+        # Explicit about which arguments the decoder might pass through, but can future-proof
+        # with **kwargs
         if self.mean is not None:
             means = self.mean[ids].to(x.device)
             stds = self.std[ids].to(x.device)
@@ -282,7 +287,8 @@ class VideoTask(BaseTask):
         self._vid_to_logits = {}
         self._vid_to_label = {}
 
-        # TODO needed to extract the first element of y, which includes the video idea; there should be a cleaner pattern to this
+        # TODO needed to extract the first element of y, which includes the video idea; there
+        # should be a cleaner pattern to this
         import copy
 
         loss_fn = copy.deepcopy(self.loss)
