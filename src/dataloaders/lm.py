@@ -13,33 +13,29 @@
 # limitations under the License.
 """Implements data loaders for language modeling (LM)."""
 
+import glob
 import logging
 import math
 import os
 import subprocess
+import sys
 from pathlib import Path
-from typing import List, Optional, Tuple
 
 import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
+import src.utils as utils
 import src.utils.train
+from src.dataloaders.base import SequenceDataset, default_data_path
+from src.dataloaders.utils.vocabulary import OpenAIVocab, Vocab
 from src.utils import distributed
 
 log = src.utils.train.get_logger(__name__)
 
-
-import src.utils as utils
-from src.dataloaders.base import SequenceDataset, default_data_path
-from src.dataloaders.utils.vocabulary import OpenAIVocab, Vocab
-
 # TODO: create a package so we don't have to mess with sys.path?
 project_root = Path(__file__).parent.parent.absolute()
 data_path = Path(__file__).absolute().parent / "data"
-
-import sys
 
 sys.path.insert(0, str(project_root))
 
@@ -465,17 +461,13 @@ class Text8(EnWik8):
 
 
 class LM1B(WikiText2):
-    # [21-09-08 AG]: this looks very out of date, the __init__ function should be inherited
-
     _name_ = "lm1b"
     vocab_kwargs = {"special": [], "lower_case": False}
     cutoffs = [59997, 99997, 639997]
     tie_projs = [False] + [False] * len(cutoffs)
 
     def __init__(self, data_dir, bpe=False, *args, **kwargs):
-        LightningDataModule.__init__(self)
-        self.data_dir = Path(data_dir)
-        # self.vocab_type = vocab
+        super().__init__(self._name_, data_dir=data_dir, bpe=bpe, **kwargs)
         if bpe:
             self.vocab = OpenAIVocab()
         else:

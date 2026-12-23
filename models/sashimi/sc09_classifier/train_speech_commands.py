@@ -2,13 +2,12 @@
 """Train a CNN for Google speech commands."""
 
 __author__ = "Yuan Xu, Erdene-Ochir Tuguldur"
-"""With modifications from Karan Goel."""
+# With modifications from Karan Goel.
 
 import argparse
 import time
 
 import torch
-import torchvision
 from models.resnext import CifarResNeXt
 from speech_commands_dataset import (
     CLASSES,

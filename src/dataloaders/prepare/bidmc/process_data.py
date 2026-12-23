@@ -3,9 +3,7 @@ import os
 import data_loader as data
 import numpy as np
 import pandas as pd
-import sktime
 from sklearn.model_selection import train_test_split
-from sktime.datasets import load_from_tsfile_to_dataframe
 
 DATA_PATH = "data/"
 

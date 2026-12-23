@@ -3,7 +3,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from einops import rearrange, repeat
+from einops import rearrange
 
 from src.models.nn import Activation, DropoutNd
 from src.models.sequence import SequenceModule

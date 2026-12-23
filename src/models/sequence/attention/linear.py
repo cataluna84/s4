@@ -13,8 +13,7 @@ from einops import rearrange
 from fast_transformers.feature_maps import elu_feature_map
 from fast_transformers.masking import TriangularCausalMask
 
-import src.models.nn.utils as U
-from models.sequence.base import SequenceModule, TransposedModule
+from src.models.sequence.base import SequenceModule, TransposedModule
 
 try:
     from apex import amp
@@ -56,7 +55,9 @@ def causal_linear_attention(q, k, v, eps=1e-6, need_weights=False):
         not is_half or APEX_AVAILABLE
     ), "half tensors can only be used if nvidia apex is available"
     cuda_context = (
-        null_context if not autocast_enabled else partial(autocast, enabled=False)
+        null_context
+        if not autocast_enabled
+        else partial(torch.autocast, device_type="cuda", enabled=False)
     )
 
     causal_dot_product_fn = (

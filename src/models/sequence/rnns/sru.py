@@ -5,10 +5,8 @@ https://arxiv.org/abs/1709.02755
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 from einops import rearrange
 
-import src.models.nn.utils as U
 from src.models.nn import LinearActivation
 from src.models.sequence.base import SequenceModule, TransposedModule
 from src.models.sequence.rnns.cells import CellBase

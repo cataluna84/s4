@@ -15,10 +15,11 @@ import torch
 from einops import rearrange
 
 try:
-    import pykeops
     from pykeops.torch import Genred, LazyTensor
 except (ImportError, OSError):
-    pass
+    has_pykeops = False
+else:
+    has_pykeops = True
 
 _conj = lambda x: torch.cat([x, x.conj()], dim=-1)
 

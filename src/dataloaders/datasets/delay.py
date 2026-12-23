@@ -1,7 +1,6 @@
 """Implementation of "Continuous Delay" dataset from How to Train Your HIPPO."""
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
 from src.dataloaders.utils.signal import whitesignal

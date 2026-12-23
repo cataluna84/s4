@@ -7,10 +7,7 @@ import random
 
 import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
-
-from src.utils import distributed
 
 
 def np_copying_data(L, M, A, batch_shape=()):

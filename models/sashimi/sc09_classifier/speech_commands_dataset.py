@@ -1,6 +1,6 @@
 """Google speech commands dataset."""
 __author__ = "Yuan Xu"
-"""With modifications by Karan Goel to support training an SC09 classifier."""
+# With modifications by Karan Goel to support training an SC09 classifier.
 
 import os
 

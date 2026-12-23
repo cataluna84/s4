@@ -1,6 +1,5 @@
 """Wrapper around nn.Conv2d to adhere to SequenceModule interface."""
 
-import torch
 from torch import nn
 
 from src.models.nn import Activation, DropoutNd

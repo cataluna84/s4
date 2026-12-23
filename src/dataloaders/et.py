@@ -13,12 +13,11 @@ import pandas as pd
 import torch
 from pandas.tseries import offsets
 from pandas.tseries.frequencies import to_offset
-from torch.utils import data
-from torch.utils.data import DataLoader, Dataset
-
-warnings.filterwarnings("ignore")
+from torch.utils.data import Dataset
 
 from src.dataloaders.base import SequenceDataset, default_data_path
+
+warnings.filterwarnings("ignore")
 
 
 class TimeFeature:

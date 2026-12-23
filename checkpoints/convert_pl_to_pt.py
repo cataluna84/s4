@@ -3,8 +3,6 @@ from pathlib import Path
 
 import torch
 
-from train import SequenceLightningModule
-
 parser = argparse.ArgumentParser()
 
 parser.add_argument("ckpt_path", type=str)

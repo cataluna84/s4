@@ -3,15 +3,11 @@
 Blizzard, Music, and Huckleberry Finn data feeders.
 """
 
-import glob
 import os
-import random
-import time
 
 import numpy as np
 import sklearn
 import torch
-from scipy.io import wavfile
 
 # import scikits.audiolab
 

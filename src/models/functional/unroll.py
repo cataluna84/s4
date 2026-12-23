@@ -3,16 +3,14 @@
 
 import math
 
-import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
 from src.models.functional.toeplitz import (
     triangular_toeplitz_multiply,
     triangular_toeplitz_multiply_padded,
 )
-from src.utils.permutations import bitreversal_permutation, bitreversal_po2
+from src.utils.permutations import bitreversal_po2
 
 # Utilities
 

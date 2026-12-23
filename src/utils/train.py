@@ -3,11 +3,8 @@ Utils for the training loop. Adapted from
 https://github.com/HazyResearch/transformers/blob/master/src/utils/utils.py.
 """
 import logging
-import os
 import warnings
-from typing import List, Sequence
 
-import pytorch_lightning as pl
 import rich.syntax
 import rich.tree
 from omegaconf import DictConfig, OmegaConf

@@ -15,20 +15,24 @@ SSMKernel wraps these with common options and handles the initialization.
 """
 
 import math
-from collections import defaultdict
-from typing import Mapping, Optional, Tuple, Union
+from typing import Mapping, Optional, Union
 
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from einops import rearrange, repeat
-from torch import Tensor  # For type hints
 
 import src.models.hippo.hippo as hippo
 import src.models.sequence.kernels.dplr as dplr
 import src.utils.train
+from src.models.functional.cauchy import cauchy_naive, has_pykeops
 from src.models.functional.krylov import krylov, power
+from src.models.functional.vandermonde import (
+    log_vandermonde_naive,
+    log_vandermonde_transpose_naive,
+)
+from src.models.sequence.kernels.kernel import Kernel
 
 log = src.utils.train.get_logger(__name__)
 
@@ -50,9 +54,7 @@ except (ImportError, OSError, RuntimeError):
     )
     has_cuda_extension = False
 
-try:
-    import pykeops
-
+if has_pykeops:
     from src.models.functional.cauchy import cauchy_conj as cauchy_keops
     from src.models.functional.vandermonde import (
         log_vandermonde as log_vandermonde_keops,
@@ -61,25 +63,12 @@ try:
         log_vandermonde_transpose as log_vandermonde_transpose_keops,
     )
 
-    has_pykeops = True
     log.info("Pykeops installation found.")
-except ImportError:
-    has_pykeops = False
-    if not has_cuda_extension:
-        log.warning(
-            "Falling back on slow Cauchy and Vandermonde kernel. Install at least one "
-            "of pykeops or the CUDA extension for better speed and memory efficiency."
-        )
-
-# Fallback versions
-from src.models.functional.cauchy import cauchy_naive
-from src.models.functional.vandermonde import (
-    log_vandermonde_naive,
-    log_vandermonde_transpose_naive,
-)
-
-# Base Kernel class
-from src.models.sequence.kernels.kernel import Kernel
+elif not has_cuda_extension:
+    log.warning(
+        "Falling back on slow Cauchy and Vandermonde kernel. Install at least one "
+        "of pykeops or the CUDA extension for better speed and memory efficiency."
+    )
 
 # Alias torch.einsum; can easily swap to opt_einsum if desired
 contract = torch.einsum

@@ -1,15 +1,11 @@
 """Custom video dataloader for ImageNet-P dataset, which comes in .mp4."""
 
-import os
-import os.path
-import sys
 
 import cv2
 
 # from skvideo.io import VideoCapture
 # import skvideo.io
 import torch
-import torch.utils.data as data
 from PIL import Image
 from torchvision.datasets.folder import DatasetFolder
 

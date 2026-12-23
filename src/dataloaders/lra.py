@@ -1,12 +1,11 @@
 """Long Range Arena datasets."""
 
-import io
 import logging
 import os
 import pickle
 from collections import Counter, OrderedDict
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 import pandas as pd
 import torch
@@ -306,9 +305,6 @@ class IMDB(SequenceDataset):
             f"l_max-{self.l_max}-level-{self.level}-min_freq-{self.min_freq}-append_bos-"
             f"{self.append_bos}-append_eos-{self.append_eos}"
         )
-
-
-import pandas as pd
 
 
 class TabularDataset(torch.utils.data.Dataset):

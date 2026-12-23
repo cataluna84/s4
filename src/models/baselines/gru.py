@@ -4,7 +4,6 @@ import torch
 from einops import rearrange
 from torch import nn
 
-import src.models.nn.utils as U
 from src.models.sequence import SequenceModule, TransposedModule
 
 

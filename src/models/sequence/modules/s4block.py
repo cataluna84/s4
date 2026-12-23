@@ -4,16 +4,13 @@ from functools import partial
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-import torch.nn.utils as U
-from einops import rearrange, repeat
+from einops import rearrange
 
 import src.utils as utils
 import src.utils.registry as registry
 import src.utils.train
 from src.models.nn import Activation, DropoutNd, LinearActivation
 from src.models.sequence.base import SequenceModule
-from src.models.sequence.kernels.fftconv import FFTConv
 
 log = src.utils.train.get_logger(__name__)
 

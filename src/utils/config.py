@@ -1,7 +1,7 @@
 """Utilities for dealing with collection objects (lists, dicts) and configs."""
 
 import functools
-from typing import Callable, Mapping, Optional, Sequence
+from typing import Callable, Mapping, Sequence
 
 import hydra
 from omegaconf import DictConfig, ListConfig

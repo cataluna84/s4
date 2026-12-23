@@ -16,7 +16,7 @@ Returns:
 
 import torch
 import torch.nn.functional as F
-from einops import rearrange, repeat
+from einops import rearrange
 
 from src.models.functional.toeplitz import causal_convolution
 

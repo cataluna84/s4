@@ -1,8 +1,6 @@
 """Encoders that interface between input data and model."""
 
-import datetime
 import math
-from typing import ForwardRef
 
 import torch
 import torch.nn.functional as F
@@ -11,8 +9,6 @@ from torch import nn
 
 import src.models.nn.utils as U
 import src.utils as utils
-import src.utils.config
-from src.models.nn import Normalization
 from src.models.sequence.backbones.block import SequenceResidualBlock
 
 

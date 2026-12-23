@@ -6,8 +6,7 @@ import torch.nn.functional as F
 from einops import rearrange
 from torch import nn
 
-import src.models.nn.utils as U
-from models.sequence.base import SequenceModule, TransposedModule
+from src.models.sequence.base import SequenceModule, TransposedModule
 
 
 @TransposedModule

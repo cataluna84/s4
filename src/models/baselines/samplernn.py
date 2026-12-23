@@ -8,7 +8,6 @@ import math
 import numpy as np
 import torch
 import torch.nn.functional as F
-from torch.nn import init
 
 from src.dataloaders.audio import linear_decode, mu_law_decode, q_zero
 from src.models.baselines.gru import TorchGRU

@@ -1,12 +1,8 @@
 """Synthetic datasets."""
 
-import numpy as np
 import torch
-import torchvision
-from einops.layers.torch import Rearrange
 
 from src.dataloaders.base import SequenceDataset
-from src.utils import permutations
 
 
 class Copying(SequenceDataset):

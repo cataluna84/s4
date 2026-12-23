@@ -8,7 +8,6 @@ import numpy as np
 import PIL
 import PIL.Image
 import torch
-from PIL.Image import Image
 
 
 class NpNormalize:

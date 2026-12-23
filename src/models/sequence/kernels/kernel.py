@@ -2,10 +2,11 @@
 
 import math
 from collections import defaultdict
-from typing import Mapping, Optional, Tuple, Union
+from typing import Mapping, Optional, Union
 
 import torch
 import torch.nn as nn
+from einops import rearrange
 
 import src.utils.train
 

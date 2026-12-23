@@ -3,13 +3,12 @@
 import math
 import os
 import os.path
-import time
 
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.autograd import Function, Variable
+from torch.autograd import Variable
 
 from src.models.sequence.base import SequenceModule
 

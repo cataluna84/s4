@@ -1,18 +1,12 @@
 """Convert a V3 model to V4. See checkpoints/README.md for usage."""
 
+import os
 from pathlib import Path
 
 import hydra
-import matplotlib.pyplot as plt
-import numpy as np
 import pytorch_lightning as pl
 import torch
-import torch.nn.functional as F
-from einops import rearrange, reduce, repeat
 from omegaconf import OmegaConf
-from torch.distributions import Categorical
-from torch.nn.modules import module
-from tqdm.auto import tqdm
 
 from src import utils
 from train import SequenceLightningModule

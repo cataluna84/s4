@@ -7,7 +7,8 @@ This file ports the notebook notebooks/hippo_function_approximation.ipynb,
 which is recommended if Jupyter is supported.
 """
 
-from functools import partial
+
+import math
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -15,8 +16,7 @@ import seaborn as sns
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import torch.utils.data as data
-from einops import rearrange, reduce, repeat
+from einops import repeat
 from matplotlib.animation import FuncAnimation
 from scipy import linalg as la
 from scipy import signal

@@ -740,7 +740,6 @@ class LJSpeech(QuantizedAudioDataset):
         )
 
     def setup(self):
-        import pandas as pd
         from sklearn.preprocessing import LabelEncoder
 
         super().setup()

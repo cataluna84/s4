@@ -14,6 +14,7 @@ from src.dataloaders.base import (
     SequenceDataset,
     default_data_path,
 )
+from src.dataloaders.utils.cifar_augmentations import Cutout
 from src.utils import permutations
 
 

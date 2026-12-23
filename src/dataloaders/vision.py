@@ -1,13 +1,19 @@
 """Miscellaneous vision datasets."""
 
 import os
+from functools import partial
 
+import numpy as np
 import torch
 import torchvision
-from torch import nn
+from einops import rearrange
+from einops.layers.torch import Rearrange
 from torch.nn import functional as F
+from torch.utils.data import random_split
 
 from src.dataloaders.base import SequenceDataset, default_data_path
+from src.dataloaders.utils.cifar_augmentations import Cutout
+from src.utils import permutations
 
 
 class CIFAR100(SequenceDataset):
@@ -424,7 +430,6 @@ class HMDB51(SequenceDataset):
 
     def setup(self):
         # for video datasets
-        import pytorch_lightning
         import pytorchvideo.data
         import torch.utils.data
         from torch.utils.data import DistributedSampler, RandomSampler
@@ -433,25 +438,8 @@ class HMDB51(SequenceDataset):
         self.RandomSampler = RandomSampler
         self.DistributedSampler = DistributedSampler
 
-        from pytorchvideo.transforms import (
-            ApplyTransformToKey,
-            AugMix,
-            Normalize,
-            Permute,
-            RandAugment,
-            RandomShortSideScale,
-            RemoveKey,
-            ShortSideScale,
-            UniformTemporalSubsample,
-        )
-        from torchvision.transforms import (
-            CenterCrop,
-            Compose,
-            Lambda,
-            RandomCrop,
-            RandomHorizontalFlip,
-            Resize,
-        )
+        from pytorchvideo.transforms import Normalize, UniformTemporalSubsample
+        from torchvision.transforms import Lambda
 
         self.split_path = self.data_dir or default_data_path / self._name_
         self.split_path = os.path.join(self.split_path, self.split_dir)
@@ -681,11 +669,8 @@ class ImageNet(SequenceDataset):
     def setup(self, stage=None):
         """Creates train, val, and test dataset."""
 
-        from typing import Any, Callable, List, Optional, Union
-
         import hydra  # for mixup
         from pl_bolts.transforms.dataset_normalizations import imagenet_normalization
-        from torch.utils.data import Dataset
         from torch.utils.data.dataloader import default_collate
         from torchvision.datasets import ImageFolder
 

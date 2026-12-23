@@ -1,6 +1,5 @@
 """Original from Transformer-XL as a hook for their initialization. Currently not used."""
 
-import torch
 from torch import nn
 
 

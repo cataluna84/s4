@@ -4,7 +4,6 @@ import math
 
 import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 from scipy import linalg as la
 from scipy import signal

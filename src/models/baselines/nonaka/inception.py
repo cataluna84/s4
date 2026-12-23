@@ -1,10 +1,7 @@
-import math
-
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
-from src.models.baselines.nonaka.basic_conv1d import AdaptiveConcatPool1d, create_head1d
+from src.models.baselines.nonaka.basic_conv1d import create_head1d
 
 ########################################################################################
 # Inception time inspired by

@@ -7,7 +7,6 @@ experiments.
 from functools import partial
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
 from src.models.hippo.transition import (
@@ -23,7 +22,6 @@ from src.models.sequence.rnns.cells.memory import (
     backward_aliases,
     bilinear_aliases,
     forward_aliases,
-    zoh_aliases,
 )
 
 

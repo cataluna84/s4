@@ -3,13 +3,9 @@
 Original code left as comments
 """
 
-from copy import deepcopy
 
-import numpy as np
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-from torch.autograd import Variable
 from torchdiffeq import odeint as odeint
 
 from src.models.sequence.base import SequenceModule

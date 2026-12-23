@@ -3,7 +3,6 @@
 import torch
 import torch.nn.functional as F
 from einops import rearrange, repeat
-from einops.layers.torch import Rearrange
 from torch import einsum, nn
 
 from src.models.sequence.base import SequenceModule

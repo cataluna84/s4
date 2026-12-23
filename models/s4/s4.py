@@ -4,7 +4,7 @@ import logging
 import math
 from collections import defaultdict
 from functools import partial
-from typing import Mapping, Optional, Tuple, Union
+from typing import Mapping, Optional, Union
 
 import numpy as np
 import torch
@@ -12,7 +12,6 @@ import torch.nn as nn
 import torch.nn.functional as F
 from einops import rearrange, repeat
 from pytorch_lightning.utilities import rank_zero_only
-from scipy import special as ss
 
 # Function aliases
 contract = torch.einsum
@@ -72,7 +71,6 @@ except (ImportError, OSError, RuntimeError):
 
 # Try pykeops
 try:
-    import pykeops
     from pykeops.torch import Genred
 
     has_pykeops = True

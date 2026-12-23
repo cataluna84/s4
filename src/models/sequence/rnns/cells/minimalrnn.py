@@ -6,6 +6,8 @@ https://arxiv.org/abs/1711.06788
 [21-10-22] I believe this has not been tested in awhile but should work with minimal modifications
 """
 
+import torch
+
 from src.models.nn import LinearActivation
 from src.models.nn.gate import Gate
 from src.models.sequence.rnns.cells.basic import CellBase

@@ -20,8 +20,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-import src.models.nn.utils as U
-
 
 class OptionalParameterList(nn.ParameterList):
     def extra_repr(self):

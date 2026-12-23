@@ -1,16 +1,12 @@
 """Implements Task interface, which consists of encoder + decoder + loss/metrics."""
 
 import collections
-import functools
 import math
-from typing import List, Optional, Tuple
+from typing import List
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 import torchmetrics as tm
-from einops import rearrange
-from omegaconf import ListConfig
 
 import src.models.nn.utils as U
 import src.tasks.metrics as M

@@ -3,7 +3,6 @@
 import inspect
 from functools import wraps
 
-import torch
 from torch import nn
 
 

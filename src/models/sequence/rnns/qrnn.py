@@ -16,12 +16,12 @@ from scipy import signal
 from src.models.functional import unroll
 from src.models.hippo.hippo import transition
 from src.models.hippo.transition import (
+    GLagTCumsumAdaptiveTransition,
     LagTAdaptiveTransitionManual,
     LagTCumsumAdaptiveTransition,
     LegSAdaptiveTransitionManual,
     LegTAdaptiveTransitionManual,
     TLagTAdaptiveTransitionManual,
-    TLagTCumsumAdaptiveTransition,
 )
 from src.models.nn import LinearActivation
 from src.models.sequence.base import SequenceModule

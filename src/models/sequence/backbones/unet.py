@@ -5,18 +5,13 @@ Then sequence length gets upsampled again (causally) and blocks are connected th
 connections.
 """
 
-import math
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-from einops import rearrange, reduce, repeat
-from omegaconf import DictConfig
 
 import src.utils as utils
 from src.models.sequence.backbones.block import SequenceResidualBlock
 from src.models.sequence.base import SequenceModule
-from src.models.sequence.modules.pool import DownPool, UpPool
 from src.models.sequence.modules.pool import registry as down_registry
 from src.models.sequence.modules.pool import up_registry
 

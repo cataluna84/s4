@@ -13,7 +13,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from timm.models.helpers import build_model_with_cfg, overlay_external_default_cfg
-from timm.models.layers import Mlp, PatchEmbed, lecun_normal_, trunc_normal_
+from timm.models.layers import PatchEmbed, lecun_normal_, trunc_normal_
 
 from src.models.nn import Normalization
 from src.models.sequence.backbones.block import SequenceResidualBlock

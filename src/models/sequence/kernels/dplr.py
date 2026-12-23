@@ -5,9 +5,7 @@ parameterization.
 import math
 
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from einops import rearrange, repeat
+from einops import repeat
 
 import src.models.hippo.hippo as hippo
 import src.utils.train

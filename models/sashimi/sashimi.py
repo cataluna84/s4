@@ -7,17 +7,22 @@ standalone S4 layer, which can be found at `state-spaces/models/s4/`
 It's Raw! Audio Generation with State-Space Models
 Karan Goel, Albert Gu, Chris Donahue, Christopher Re.
 """
-import sys
-
-sys.path.append("../")
-
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from einops import rearrange
 
-from models.s4.s4 import LinearActivation
-from models.s4.s4 import S4Block as S4
+if __package__:
+    from models.s4.s4 import LinearActivation
+    from models.s4.s4 import S4Block as S4
+else:
+    # Running this file directly puts the sashimi directory on the import path.
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from models.s4.s4 import LinearActivation
+    from models.s4.s4 import S4Block as S4
 
 
 class DownPool(nn.Module):

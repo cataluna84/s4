@@ -4,16 +4,16 @@ import math
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-from einops import rearrange, repeat
+from einops import rearrange
 from omegaconf import DictConfig
 
-import src.models.nn.utils as U
 from src.models.functional.krylov import krylov
 from src.models.functional.toeplitz import causal_convolution
 from src.models.hippo import hippo, transition
 from src.models.nn import Activation
 from src.models.sequence.base import SequenceModule, TransposedModule
+
+contract = torch.einsum
 
 
 def linear_system_from_krylov(u, C, D, k):

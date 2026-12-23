@@ -1,12 +1,12 @@
 """Time series datasets, especially for medical time series."""
 
 
+import pickle
+
 import numpy as np
 import torch
-from torch import nn
-from torch.nn import functional as F
 
-from src.dataloaders.base import SequenceDataset, default_data_path, deprecated
+from src.dataloaders.base import SequenceDataset, default_data_path
 
 
 class BIDMC(SequenceDataset):
@@ -511,7 +511,7 @@ class IMU(SequenceDataset):
 
     @property
     def d_output(self):
-        return d_input if self.prediction else 2
+        return self.d_input if self.prediction else 2
 
     @property
     def init_defaults(self):
@@ -525,17 +525,7 @@ class IMU(SequenceDataset):
         self.data_dir = self.data_dir or default_data_path / self._name_
         self.collate_fn = None
 
-        split = "reshuffle" if self.reshuffle else "original"
-        # X: (dataset_size, length, d_input)
-        # y: (dataset_size)
-
-        # dictionary of config name to list of features
-        # choose sensors06_chest_lumbar_ankles_feet by default
-        # ignore this now as we're only using a fixed set of features
-        with open(self.data_dir / "sensor_configs.pkl", "rb") as config_f:
-            imu_config_map = pickle.load(config_f)
-        imu_config = imu_config_map["sensors06_chest_lumbar_ankles_feet"]
-
+        # These matrices already contain the fixed set of 36 sensor features.
         with open(self.data_dir / "0_train_matrices.pkl", "rb") as f_handle:
             tr = pickle.load(f_handle)
         with open(self.data_dir / "0_val_matrices.pkl", "rb") as f_handle:

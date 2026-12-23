@@ -1,9 +1,6 @@
 """Implementation of full HiPPO-RNN variants."""
 
 import numpy as np
-import torch
-import torch.nn as nn
-from torch.nn import functional as F
 
 from src.models.hippo.hippo import transition
 from src.models.sequence.rnns.cells.memory import LSICell, LTICell

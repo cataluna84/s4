@@ -6,7 +6,7 @@
 import math
 
 import torch
-from einops import rearrange, repeat
+from einops import repeat
 from fast_transformers.feature_maps.base import FeatureMap
 
 

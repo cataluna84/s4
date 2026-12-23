@@ -1,6 +1,5 @@
 """Implementation of Mixup from timm."""
 
-import torch
 from timm.data import Mixup
 from timm.data.mixup import mixup_target
 

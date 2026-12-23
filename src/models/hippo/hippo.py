@@ -2,9 +2,7 @@
 
 import numpy as np
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from einops import rearrange, repeat
+from einops import rearrange
 from scipy import special as ss
 
 contract = torch.einsum

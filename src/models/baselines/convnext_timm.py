@@ -17,8 +17,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from einops import rearrange, repeat
-from einops.layers.torch import Rearrange
+from einops import repeat
 from omegaconf import OmegaConf
 from timm.data import IMAGENET_DEFAULT_MEAN, IMAGENET_DEFAULT_STD
 from timm.models.fx_features import register_notrace_module
@@ -26,7 +25,6 @@ from timm.models.fx_features import register_notrace_module
 # from timm.models.helpers import named_apply, build_model_with_cfg, checkpoint_seq
 from timm.models.helpers import build_model_with_cfg, named_apply
 from timm.models.layers import (
-    ClassifierHead,
     ConvMlp,
     DropPath,
     Mlp,

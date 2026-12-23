@@ -3,12 +3,11 @@ pykeops implementations of the Vandermonde matrix multiplication kernel used in 
 """
 
 import torch
-from einops import rearrange, repeat
+from einops import rearrange
 
 contract = torch.einsum
 
 try:
-    import pykeops
     from pykeops.torch import Genred, LazyTensor
 except (ImportError, OSError):
     pass

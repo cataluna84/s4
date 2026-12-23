@@ -3,11 +3,9 @@ Utility nn components, in particular handling activations, initializations, and 
 layers.
 """
 
-from functools import partial
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 from einops import rearrange
 
 
