@@ -1,4 +1,7 @@
 -c constraints.txt
+--find-links https://download.pytorch.org/whl/cu126/torch/
+--find-links https://download.pytorch.org/whl/cu126/torchvision/
+--find-links https://download.pytorch.org/whl/cu126/torchaudio/
 
 numpy>=1.26.4,<1.27
 scipy>=1.13.1,<1.14
