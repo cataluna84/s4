@@ -3,14 +3,15 @@
 .ONESHELL:
 
 autoformat:
-	black src/ checkpoints/ models/
-	isort --atomic src/ checkpoints/ models/
-	docformatter --in-place --recursive src checkpoints models
+	black src/ checkpoints/ models/ tests/
+	isort --atomic src/ checkpoints/ models/ tests/
+	docformatter --in-place --recursive src checkpoints models tests
 
 lint:
-	isort -c src/ checkpoints/ models/
-	black src/ checkpoints/ models/ --check
-	flake8 src/ checkpoints/ models/
+	set -e
+	isort -c src/ checkpoints/ models/ tests/
+	black src/ checkpoints/ models/ tests/ --check
+	flake8 src/ checkpoints/ models/ tests/
 
 dev:
 	pip install -r requirements-dev.txt
